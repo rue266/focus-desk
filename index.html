@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Desk OS ✦ Tu Rincón de Estudio</title>
+    <!-- Tailwind CSS para layout responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografías Pixel Art y Legible Moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #181425;
+            --bg-panel: #262b44;
+            --bg-panel-dark: #1e2236;
+            --border-pixel: #5a6988;
+            --accent-amber: #feae34;
+            --accent-coral: #e43b44;
+            --accent-mint: #63c74d;
+            --accent-sky: #0099db;
+            --text-cream: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-cream);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(254, 174, 52, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(0, 153, 219, 0.08) 0%, transparent 45%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.4;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Bordes y sombras estilo consola retro */
+        .pixel-box {
+            background-color: var(--bg-panel);
+            border: 3px solid #12101c;
+            box-shadow: 
+                inset 0 3px 0 rgba(255, 255, 255, 0.12),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+                0 6px 0 #0e0c17;
+            border-radius: 10px;
+        }
+
+        .pixel-box-inner {
+            background-color: var(--bg-panel-dark);
+            border: 2px solid #12101c;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+            border-radius: 8px;
+        }
+
+        .pixel-btn {
+            border: 3px solid #12101c;
+            box-shadow: 
+                inset 0 3px 0 rgba(255, 255, 255, 0.25),
+                0 4px 0 #12101c;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .pixel-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .pixel-btn:active {
+            transform: translateY(3px);
+            box-shadow: 
+                inset 0 2px 0 rgba(255, 255, 255, 0.15),
+                0 1px 0 #12101c;
+        }
+
+        .pixel-btn-active {
+            transform: translateY(2px);
+            box-shadow: 
+                inset 0 2px 0 rgba(0, 0, 0, 0.3),
+                0 2px 0 #12101c;
+            outline: 2px solid var(--accent-amber);
+        }
+
+        /* Canvas con renderizado nítido */
+        canvas#cozyCanvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* Animación flotante para toast y notas */
+        @keyframes floatUp {
+            0% { opacity: 0; transform: translateY(8px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(-4px); }
+            100% { opacity: 0; transform: translateY(-12px); }
+        }
+
+        .toast-anim {
+            animation: floatUp 3.2s ease forwards;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #181425;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3a4466;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5a6988;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6 flex flex-col items-center justify-between">
+
+    <!-- BARRA SUPERIOR: TÍTULO, NIVEL AUTOMÁTICO Y UTILIDADES -->
+    <header class="w-full max-w-6xl mb-4 flex flex-wrap items-center justify-between gap-3 pixel-box px-4 py-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#feae34] border-2 border-[#12101c] flex items-center justify-center text-xl shadow-inner">
+                🎮
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-pixel text-xs sm:text-sm text-[#feae34] tracking-wide">FOCUS DESK OS</h1>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#0099db]/20 text-[#38b6ff] border border-[#0099db]/40">v2.5 Regalo</span>
+                </div>
+                <p id="levelSubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5">Nivel 1: Novato del Escritorio • 0 bloques completados</p>
+            </div>
+        </div>
+
+        <!-- Barra de progreso de nivel + botones rápidos -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Progreso al siguiente nivel -->
+            <div class="hidden md:flex flex-col w-40">
+                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+                    <span id="nextLevelLabel">Sig. nivel</span>
+                    <span id="levelProgressText">0/2</span>
+                </div>
+                <div class="w-full h-3 bg-[#12101c] rounded-full p-0.5 border border-slate-700">
+                    <div id="levelProgressBar" class="h-full bg-gradient-to-r from-[#feae34] to-[#63c74d] rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Botón Ciclo Día / Atardecer / Noche -->
+            <button id="themeCycleBtn" onclick="cycleTimeOfDay()" class="pixel-btn bg-[#3a4466] text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Cambiar luz de la ventana">
+                <span id="themeIcon">🌅</span>
+                <span id="themeLabel" class="hidden sm:inline">Auto</span>
+            </button>
+
+            <!-- Botón Estadísticas / Telemetría Automática -->
+            <button onclick="openStatsModal()" class="pixel-btn bg-[#feae34] text-[#12101c] text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Ver telemetría y estadísticas automáticas">
+                <span>📊</span>
+                <span>Stats</span>
+            </button>
+
+            <!-- Botón Sonido -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="pixel-btn bg-[#3a4466] text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Activar/Silenciar audio">
+                <span id="soundIcon">🔊</span>
+                <span class="hidden sm:inline">Audio</span>
+            </button>
+
+            <!-- Botón QR / Pasar al PC -->
+            <button onclick="copyUrlToClipboard()" class="pixel-btn bg-[#0099db] text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Copiar enlace para abrir en el ordenador">
+                <span>💻</span>
+                <span>Pasar al PC</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: ESCENARIO VIVO (IZQUIERDA) + CONTROLES Y COFRE (DERECHA) -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- COLUMNA IZQUIERDA (7 cols): ESCENARIO PIXEL ART INTERACTIVO -->
+        <section class="lg:col-span-7 flex flex-col gap-3">
+            <div class="pixel-box p-3 sm:p-4 relative overflow-hidden">
+                <!-- Cabecera del escenario -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#63c74d] animate-pulse"></span>
+                        <span class="font-pixel text-[10px] sm:text-xs text-slate-200">TU RINCÓN DE ESTUDIO EN VIVO</span>
+                    </div>
+                    <span class="text-xs text-amber-300/90 font-medium">✨ Haz clic en los objetos de la habitación</span>
+                </div>
+
+                <!-- Contenedor del Canvas Pixel Art -->
+                <div class="relative rounded-lg overflow-hidden border-4 border-[#12101c] bg-[#141122] shadow-inner">
+                    <canvas id="cozyCanvas" width="480" height="310"></canvas>
+                    
+                    <!-- Bocadillo flotante interactivo dentro del escenario -->
+                    <div id="sceneBubble" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:max-w-xs bg-[#12101c]/95 border-2 border-[#feae34] text-slate-100 px-3.5 py-2.5 rounded-lg shadow-xl text-xs sm:text-sm pointer-events-none z-10">
+                        <p id="sceneBubbleText" class="leading-snug"></p>
+                    </div>
+                </div>
+
+                <!-- Leyenda rápida de los regalos integrados en la escena -->
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <button onclick="interactObject('divoom')" class="pixel-box-inner py-2 px-2 hover:border-[#feae34] transition text-xs flex flex-col items-center gap-1">
+                        <span class="text-base">📟</span>
+                        <span class="font-semibold text-slate-200">Divoom LED</span>
+                        <span id="divoomModeTag" class="text-[10px] text-amber-400">Modo: F1 Pole</span>
+                    </button>
+                    <button onclick="interactObject('infinitebook')" class="pixel-box-inner py-2 px-2 hover:border-[#feae34] transition text-xs flex flex-col items-center gap-1">
+                        <span class="text-base">📓</span>
+                        <span class="font-semibold text-slate-200">Infinitebook</span>
+                        <span class="text-[10px] text-sky-400">Ver tip esquema</span>
+                    </button>
+                    <button onclick="interactObject('accordion')" class="pixel-box-inner py-2 px-2 hover:border-[#feae34] transition text-xs flex flex-col items-center gap-1">
+                        <span class="text-base">🪗</span>
+                        <span class="font-semibold text-slate-200">Acordeón Azul</span>
+                        <span class="text-[10px] text-emerald-400">Tocar acorde</span>
+                    </button>
+                    <button onclick="interactObject('pet')" class="pixel-box-inner py-2 px-2 hover:border-[#feae34] transition text-xs flex flex-col items-center gap-1">
+                        <span class="text-base">🐶</span>
+                        <span class="font-semibold text-slate-200">Perrito</span>
+                        <span class="text-[10px] text-rose-400">Dar mimos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de consejo dinámico según estado (Estudio vs Descanso) -->
+            <div id="companionTipBox" class="pixel-box px-4 py-3 flex items-center gap-3 bg-gradient-to-r from-[#262b44] to-[#2b314e]">
+                <span class="text-2xl shrink-0">💡</span>
+                <p id="companionTipText" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <strong>Combo listo:</strong> Pon música lo-fi o ruido blanco en tu <strong>Divoom Timebox EVO</strong>, abre tu <strong>Infinitebook A4</strong> y dale a Iniciar.
+                </p>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA (5 cols): TEMPORIZADOR CERO FRICCIÓN + COFRE DE RECOMPENSAS -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- PANEL DEL TEMPORIZADOR -->
+            <div class="pixel-box p-4 sm:p-5">
+                <!-- Estado actual (Estudio / Descanso) -->
+                <div class="flex items-center justify-between mb-3">
+                    <span id="phaseBadge" class="font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#e43b44] text-white border-2 border-[#12101c]">
+                        🔥 MODO ENFOQUE
+                    </span>
+                    <button onclick="runQuickDemo()" class="text-[11px] text-slate-400 hover:text-amber-300 underline decoration-dotted transition" title="Simula que termina un bloque en 5 segundos para probar las recompensas">
+                        ⚡ Demo 5s
+                    </button>
+                </div>
+
+                <!-- Reloj Digital Gigante -->
+                <div class="pixel-box-inner py-4 px-3 text-center mb-4 relative">
+                    <div id="timerDisplay" class="font-pixel text-4xl sm:text-5xl text-[#f4f4f4] tracking-wider drop-shadow-[0_4px_0_#12101c]">
+                        25:00
+                    </div>
+                    <p id="timerSubtext" class="text-xs text-slate-400 mt-2">
+                        Bloque Pomodoro • +1 recompensa al completar
+                    </p>
+                </div>
+
+                <!-- Selector Rápido de 1 Clic (3 Modos) -->
+                <div class="grid grid-cols-3 gap-2 mb-3">
+                    <button id="modeBtn-pomodoro" onclick="selectPreset('pomodoro')" class="pixel-btn pixel-btn-active bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
+                        <div class="font-bold text-xs sm:text-sm text-white">25 / 5</div>
+                        <div class="text-[10px] text-slate-300">Pomodoro</div>
+                    </button>
+                    <button id="modeBtn-deep" onclick="selectPreset('deep')" class="pixel-btn bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
+                        <div class="font-bold text-xs sm:text-sm text-white">50 / 10</div>
+                        <div class="text-[10px] text-slate-300">Profundo</div>
+                    </button>
+                    <button id="modeBtn-free" onclick="selectPreset('free')" class="pixel-btn bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
+                        <div class="font-bold text-xs sm:text-sm text-amber-300">Libre</div>
+                        <div class="text-[10px] text-slate-300">A tu aire</div>
+                    </button>
+                </div>
+
+                <!-- Panel desplegable solo para Modo Libre -->
+                <div id="freeModeControls" class="hidden pixel-box-inner p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <label for="customWorkMins" class="text-xs text-slate-300 font-medium">Estudio (min):</label>
+                        <input id="customWorkMins" type="number" min="1" max="180" value="35" onchange="applyCustomMinutes()" class="w-16 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="customBreakMins" class="text-xs text-slate-300 font-medium">Pausa:</label>
+                        <input id="customBreakMins" type="number" min="0" max="60" value="7" onchange="applyCustomMinutes()" class="w-14 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center text-sm font-bold text-emerald-300 focus:outline-none focus:border-emerald-400">
+                    </div>
+                </div>
+
+                <!-- Botones Principales de Acción -->
+                <div class="grid grid-cols-12 gap-2">
+                    <button id="startPauseBtn" onclick="toggleTimer()" class="col-span-8 pixel-btn bg-[#63c74d] text-[#12101c] font-pixel text-xs sm:text-sm py-3.5 px-4 rounded-lg flex items-center justify-center gap-2">
+                        <span id="startPauseIcon">▶</span>
+                        <span id="startPauseText">INICIAR</span>
+                    </button>
+                    <button onclick="resetTimer()" class="col-span-4 pixel-btn bg-[#e43b44] text-white font-semibold text-xs py-3.5 px-2 rounded-lg flex items-center justify-center gap-1" title="Reiniciar reloj actual">
+                        <span>↺</span>
+                        <span>Reset</span>
+                    </button>
+                </div>
+
+                <!-- Estadísticas automáticas sin esfuerzo -->
+                <div class="mt-4 pt-3 border-t border-slate-700/70 grid grid-cols-3 gap-2 text-center">
+                    <div>
+                        <div id="statBlocks" class="font-pixel text-sm sm:text-base text-[#feae34]">0</div>
+                        <div class="text-[11px] text-slate-400">Bloques</div>
+                    </div>
+                    <div>
+                        <div id="statMinutes" class="font-pixel text-sm sm:text-base text-[#38b6ff]">0m</div>
+                        <div class="text-[11px] text-slate-400">Estudiados</div>
+                    </div>
+                    <div>
+                        <div id="statRewards" class="font-pixel text-sm sm:text-base text-[#63c74d]">0/8</div>
+                        <div class="text-[11px] text-slate-400">Vales/Regalos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COFRE DE MENSAJES Y VALES DESBLOQUEADOS -->
+            <div class="pixel-box p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🎁</span>
+                        <h2 class="font-pixel text-[11px] sm:text-xs text-[#feae34]">COFRE DE RECOMPENSAS</h2>
+                    </div>
+                    <span id="nextRewardHint" class="text-[11px] text-slate-300 bg-[#12101c] px-2 py-0.5 rounded">
+                        Próximo: 1 bloque
+                    </span>
+                </div>
+
+                <div id="rewardsList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    <!-- Se rellena dinámicamente desde REWARDS_CONFIG -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- PIE DE PÁGINA DISCRETO -->
+    <footer class="w-full max-w-6xl mt-5 text-center text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 px-2">
+        <span>Hecho con ❤️ para tus sesiones de estudio • Guardado automático en este navegador</span>
+        <button onclick="confirmResetProgress()" class="text-slate-500 hover:text-rose-400 underline decoration-dotted transition">
+            Reiniciar progreso guardado
+        </button>
+    </footer>
+
+    <!-- MODAL DE CELEBRACIÓN AL COMPLETAR BLOQUE -->
+    <div id="celebrationModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="pixel-box max-w-md w-full p-5 sm:p-6 text-center relative border-4 border-[#feae34]">
+            <div class="text-4xl mb-2" id="modalEmoji">🎉</div>
+            <h3 id="modalTitle" class="font-pixel text-sm sm:text-base text-[#feae34] mb-2">¡BLOQUE COMPLETADO!</h3>
+            <p id="modalBody" class="text-sm text-slate-200 mb-4 leading-relaxed">
+                ¡Brutal! Has sumado un bloque más de estudio concentrado.
+            </p>
+
+            <!-- Tarjeta de recompensa si se desbloqueó una nueva -->
+            <div id="modalRewardCard" class="hidden pixel-box-inner p-3.5 mb-4 border-2 border-[#63c74d] bg-[#63c74d]/10 text-left">
+                <div class="flex items-center gap-2 text-xs font-bold text-[#63c74d] uppercase mb-1">
+                    <span>🔓 ¡Nueva recompensa desbloqueada!</span>
+                </div>
+                <div id="modalRewardTitle" class="font-bold text-white text-sm"></div>
+                <div id="modalRewardDesc" class="text-xs text-slate-300 mt-1"></div>
+            </div>
+
+            <!-- Sugerencia para el descanso -->
+            <div class="pixel-box-inner p-3 mb-5 text-xs text-amber-200 flex items-center gap-2.5 text-left">
+                <span class="text-xl shrink-0">🪗</span>
+                <span id="modalBreakSuggestion">Toca 5 minutos el acordeón azul o pon una animación en tu Divoom para desconectar la mente.</span>
+            </div>
+
+            <button onclick="closeCelebrationModal()" class="w-full pixel-btn bg-[#63c74d] text-[#12101c] font-pixel text-xs py-3.5 px-4 rounded-lg">
+                ¡GENIAL, A DESCANSAR!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (Sin usar confirm() nativo) -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="pixel-box max-w-sm w-full p-5 text-center">
+            <h4 class="font-pixel text-xs text-rose-400 mb-3">¿BORRAR PROGRESO?</h4>
+            <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                Se pondrán a 0 los bloques completados, el nivel de la habitación, las estadísticas y los vales desbloqueados.
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 pixel-btn bg-[#3a4466] text-xs font-bold py-2.5 rounded-lg">Cancelar</button>
+                <button onclick="executeResetProgress()" class="flex-1 pixel-btn bg-[#e43b44] text-xs font-bold py-2.5 rounded-lg">Sí, borrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE TELEMETRÍA Y ESTADÍSTICAS AUTOMÁTICAS -->
+    <div id="statsModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="pixel-box max-w-2xl w-full p-4 sm:p-6 relative border-4 border-[#0099db] max-h-[92vh] overflow-y-auto">
+            <!-- Cabecera del Modal de Stats -->
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-slate-700/80">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📊</span>
+                    <div>
+                        <h3 class="font-pixel text-xs sm:text-sm text-[#feae34]">TELEMETRÍA & STATS</h3>
+                        <p class="text-[11px] text-slate-300">Registro 100% automático • Sin tocar nada</p>
+                    </div>
+                </div>
+                <button onclick="closeStatsModal()" class="pixel-btn bg-[#e43b44] text-white font-pixel text-xs px-3 py-2 rounded-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 4 KPIs Principales estilo Telemetría F1 / Bolsa -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                <div class="pixel-box-inner p-3 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Tiempo Total</div>
+                    <div id="kpiTotalTime" class="font-pixel text-sm sm:text-base text-[#38b6ff]">0h 0m</div>
+                    <div id="kpiTotalBlocksSub" class="text-[10px] text-slate-400 mt-1">0 sesiones</div>
+                </div>
+                <div class="pixel-box-inner p-3 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Racha Actual</div>
+                    <div id="kpiCurrentStreak" class="font-pixel text-sm sm:text-base text-[#feae34]">0 días</div>
+                    <div id="kpiBestStreak" class="text-[10px] text-amber-300/80 mt-1">Récord: 0d</div>
+                </div>
+                <div class="pixel-box-inner p-3 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Récord Diario</div>
+                    <div id="kpiBestDay" class="font-pixel text-sm sm:text-base text-[#63c74d]">0m</div>
+                    <div id="kpiBestDayDate" class="text-[10px] text-slate-400 mt-1">Mejor vuelta</div>
+                </div>
+                <div class="pixel-box-inner p-3 text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Media / Día</div>
+                    <div id="kpiDailyAvg" class="font-pixel text-sm sm:text-base text-rose-400">0m</div>
+                    <div class="text-[10px] text-slate-400 mt-1">Días activos</div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Barras de los Últimos 7 Días -->
+            <div class="pixel-box-inner p-3.5 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="font-pixel text-[10px] text-slate-200">📈 RENDIMIENTO ÚLTIMOS 7 DÍAS</span>
+                    <span id="chartLegendHint" class="text-[11px] text-emerald-400 font-medium">Hoy: 0 min</span>
+                </div>
+                <div id="weeklyChartContainer" class="grid grid-cols-7 gap-1.5 sm:gap-2.5 items-end h-36 pt-5 px-1 border-b-2 border-slate-700">
+                    <!-- Se genera dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Desglose por Modos + Últimas Sesiones Automáticas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Reparto por Modos de Estudio -->
+                <div class="pixel-box-inner p-3.5 flex flex-col justify-between">
+                    <div>
+                        <div class="font-pixel text-[10px] text-slate-200 mb-2.5">🏎️ TELEMETRÍA DE MODOS</div>
+                        <!-- Barra segmentada -->
+                        <div class="w-full h-4 bg-[#12101c] rounded-md overflow-hidden flex border border-slate-700 mb-3">
+                            <div id="barModePomodoro" class="bg-[#e43b44] h-full transition-all duration-500" style="width: 34%"></div>
+                            <div id="barModeDeep" class="bg-[#0099db] h-full transition-all duration-500" style="width: 33%"></div>
+                            <div id="barModeFree" class="bg-[#feae34] h-full transition-all duration-500" style="width: 33%"></div>
+                        </div>
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#e43b44] inline-block"></span>Pomodoro 25/5</span>
+                                <span id="statModePomodoro" class="font-bold text-white">0 blq (0%)</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#0099db] inline-block"></span>Profundo 50/10</span>
+                                <span id="statModeDeep" class="font-bold text-white">0 blq (0%)</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm bg-[#feae34] inline-block"></span>Modo Libre</span>
+                                <span id="statModeFree" class="font-bold text-white">0 blq (0%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-800">
+                        Se calcula solo cada vez que completas un bloque.
+                    </p>
+                </div>
+
+                <!-- Historial Reciente Automático -->
+                <div class="pixel-box-inner p-3.5">
+                    <div class="font-pixel text-[10px] text-slate-200 mb-2.5">⏱️ ÚLTIMAS SESIONES</div>
+                    <div id="recentSessionsList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs">
+                        <p class="text-slate-400 italic text-center py-6">Aún no hay sesiones registradas. ¡Completa tu primer bloque!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* ============================================================================
+         * 1. CONFIGURACIÓN EDITABLE DE RECOMPENSAS Y MENSAJES (¡EDITA ESTO A TU GUSTO!)
+         * ============================================================================
+         * Cada objeto se desbloquea automáticamente al alcanzar `blocksRequired`.
+         */
+        const REWARDS_CONFIG = [
+            {
+                id: 'r1',
+                blocksRequired: 1,
+                icon: '💌',
+                title: 'Mensaje Secreto #1: ¡Arrancamos!',
+                description: 'Sabía que estrenarías esto rápido. Estoy muy orgullosa de lo mucho que te esfuerzas cada día. ¡A por todas!'
+            },
+            {
+                id: 'r2',
+                blocksRequired: 2,
+                icon: '🍕',
+                title: 'Vale por tu cena o comida favorita',
+                description: 'Canjeable cualquier día de esta semana: tú eliges el menú (casero o pedido) y yo me encargo de todo.'
+            },
+            {
+                id: 'r3',
+                blocksRequired: 3,
+                icon: '🪗',
+                title: 'Reto Musical del Descanso',
+                description: 'Misión: intenta sacar los primeros acordes de una canción conocida en el acordeón azul y mándame un audio.'
+            },
+            {
+                id: 'r4',
+                blocksRequired: 5,
+                icon: '💆‍♂️',
+                title: 'Cupón: 15 min de masaje sin quejas',
+                description: 'Para descargar espalda y cuello después de tantas horas delante del ordenador y haciendo esquemas.'
+            },
+            {
+                id: 'r5',
+                blocksRequired: 8,
+                icon: '🏎️',
+                title: 'Pole Position: Tarde de Peli + Algo Dulce',
+                description: 'Tú eliges la película, serie o carrera que quieras ver y yo pongo el plan dulce para acompañarlo.'
+            },
+            {
+                id: 'r6',
+                blocksRequired: 12,
+                icon: '📓',
+                title: 'Maestro del Infinitebook',
+                description: '¡12 bloques! Ya debes tener ese cuaderno lleno de esquemas pro. Tienes un deseo libre de plan de finde.'
+            },
+            {
+                id: 'r7',
+                blocksRequired: 16,
+                icon: '📟',
+                title: 'Especial Divoom & Chill',
+                description: 'Vale por una sesión de desconexión total sin pantallas de estudio: música, charla y lo que te apetezca.'
+            },
+            {
+                id: 'r8',
+                blocksRequired: 20,
+                icon: '🏆',
+                title: 'Campeón del Mundo de Focus',
+                description: '¡20 bloques completados! Has desbloqueado el trofeo máximo de la habitación y una cita sorpresa organizada por mí.'
+            }
+        ];
+
+        // Niveles automáticos del escritorio según bloques completados
+        const LEVELS_CONFIG = [
+            { minBlocks: 0,  name: 'Nivel 1: Novato del Escritorio' },
+            { minBlocks: 2,  name: 'Nivel 2: Piloto de Pole F1' },
+            { minBlocks: 5,  name: 'Nivel 3: Maestro del Esquema' },
+            { minBlocks: 10, name: 'Nivel 4: Leyenda del Acordeón' },
+            { minBlocks: 16, name: 'Nivel 5: Rey Absoluto del Focus' }
+        ];
+
+        // Sugerencias aleatorias para los descansos
+        const BREAK_SUGGESTIONS = [
+            'Pon una animación nueva en tu Divoom Timebox EVO y toca 5 minutos el acordeón azul.',
+            'Estira los brazos, bebe un poco de agua y échale un ojo rápido a tu esquema en el Infinitebook.',
+            'Cambia el modo del Divoom a ecualizador musical y ponte una canción que te suba el ánimo.',
+            'Aléjate un momento de la pantalla: mira por la ventana y prueba una melodía en el acordeón.',
+            '¡Buen trabajo! Respira hondo, relaja los hombros y disfruta tus minutos libres sin culpa.'
+        ];
+
+        // Tips interactivos al hacer clic en los objetos del escritorio
+        const OBJECT_MESSAGES = {
+            infinitebook: [
+                '📓 Tip de esquema: Usa 3 colores distintos en tu Infinitebook (negro base, azul conceptos, rojo clave).',
+                '📓 Técnica Feynman: Intenta explicar el esquema de tu cuaderno en voz alta como si se lo contaras a un niño.',
+                '📓 Recuerda: Si un esquema lleva varios días escrito en el Infinitebook, un paño ligeramente húmedo lo deja nuevo.'
+            ],
+            pet: [
+                '🐶 ¡Guau, guau! Tu perrito dice: "Vas súper bien, sigue así un ratito más".',
+                '🐶 *Mueve la colita feliz* — "¡Cuando acabe este bloque toca descanso y mimos!"',
+                '🐶 *Orejas atentas* — Vigilando que no abras distracciones mientras corre el reloj.'
+            ]
+        };
+
+        /* ============================================================================
+         * 2. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO AUTOMÁTICO (LOCALSTORAGE)
+         * ============================================================================
+         */
+        const STORAGE_KEY = 'focus_desk_gift_state_v1';
+
+        let appState = {
+            completedBlocks: 0,
+            totalMinutes: 0,
+            unlockedRewards: [], // IDs de recompensas ya notificadas
+            soundEnabled: true,
+            timeMode: 'auto', // 'auto', 'day', 'sunset', 'night'
+            divoomScreen: 0,  // 0: F1, 1: Bolsa verde, 2: Corazón, 3: MotoGP, 4: Música
+            customWork: 35,
+            customBreak: 7,
+            // Registro automático de telemetría (sin entrada manual)
+            dailyMinutes: {},  // { 'YYYY-MM-DD': minutos }
+            modeCounts: { pomodoro: 0, deep: 0, free: 0 },
+            sessionHistory: [], // [{ dateStr, timeStr, mode, minutes }]
+            bestStreak: 0
+        };
+
+        // Estado volátil del temporizador
+        let timerState = {
+            preset: 'pomodoro', // 'pomodoro', 'deep', 'free'
+            phase: 'work',      // 'work', 'break'
+            workSeconds: 25 * 60,
+            breakSeconds: 5 * 60,
+            remainingSeconds: 25 * 60,
+            isRunning: false,
+            intervalId: null,
+            isDemoRun: false
+        };
+
+        // Variables de animación del escenario Pixel Art
+        const canvas = document.getElementById('cozyCanvas');
+        const ctx = canvas.getContext('2d');
+        let animFrame = 0;
+        let petCelebrateTimer = 0;
+        let accordionBounceTimer = 0;
+        let particles = [];
+        let bubbleTimeout = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        dailyMinutes: parsed.dailyMinutes || {},
+                        modeCounts: { pomodoro: 0, deep: 0, free: 0, ...(parsed.modeCounts || {}) },
+                        sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : []
+                    };
+                }
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
+            }
+            document.getElementById('customWorkMins').value = appState.customWork;
+            document.getElementById('customBreakMins').value = appState.customBreak;
+            updateSoundUI();
+            updateThemeUI();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        /* ============================================================================
+         * 3. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - CERO ARCHIVOS EXTERNOS)
+         * ============================================================================
+         */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playClickSound() {
+            if (!appState.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(520, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.045);
+
+            gain.gain.setValueAtTime(0.06, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.055);
+        }
+
+        // Acorde cálido estilo lengüetas de acordeón
+        function playAccordionChord(freqs = [261.63, 329.63, 392.00], duration = 0.65) {
+            if (!appState.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            freqs.forEach((freq) => {
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.frequency.setValueAtTime(freq * 1.004, now); // Ligero vibrato tipo musette
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1400, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.05, now + 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.02);
+                osc2.stop(now + duration + 0.02);
+            });
+        }
+
+        function playCelebrationFanfare() {
+            if (!appState.soundEnabled) return;
+            playAccordionChord([261.63, 329.63, 392.00], 0.35);
+            setTimeout(() => playAccordionChord([349.23, 440.00, 523.25], 0.45), 220);
+            setTimeout(() => playAccordionChord([392.00, 493.88, 587.33, 783.99], 0.9), 460);
+        }
+
+        // Ladrido doble suave sintetizado para el perrito pixel art
+        function playDogBark() {
+            if (!appState.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+            [0, 0.16].forEach((offset, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const filter = ctx.createBiquadFilter();
+
+                osc.type = 'triangle';
+                const baseFreq = idx === 0 ? 330 : 390;
+                osc.frequency.setValueAtTime(baseFreq, now + offset);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + offset + 0.04);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + offset + 0.12);
+
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(750, now + offset);
+
+                gain.gain.setValueAtTime(0.001, now + offset);
+                gain.gain.linearRampToValueAtTime(0.14, now + offset + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.14);
+            });
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (appState.soundEnabled) playClickSound();
+        }
+
+        function updateSoundUI() {
+            document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ============================================================================
+         * 4. LÓGICA DEL TEMPORIZADOR (POMODORO 25/5, PROFUNDO 50/10 Y MODO LIBRE)
+         * ============================================================================
+         */
+        function selectPreset(preset) {
+            playClickSound();
+            pauseTimer();
+            timerState.preset = preset;
+            timerState.phase = 'work';
+            timerState.isDemoRun = false;
+
+            // Actualizar estilos de botones
+            ['pomodoro', 'deep', 'free'].forEach(p => {
+                const btn = document.getElementById(`modeBtn-${p}`);
+                if (p === preset) {
+                    btn.classList.add('pixel-btn-active');
+                } else {
+                    btn.classList.remove('pixel-btn-active');
+                }
+            });
+
+            const freeBox = document.getElementById('freeModeControls');
+            if (preset === 'pomodoro') {
+                freeBox.classList.add('hidden');
+                timerState.workSeconds = 25 * 60;
+                timerState.breakSeconds = 5 * 60;
+            } else if (preset === 'deep') {
+                freeBox.classList.add('hidden');
+                timerState.workSeconds = 50 * 60;
+                timerState.breakSeconds = 10 * 60;
+            } else {
+                freeBox.classList.remove('hidden');
+                const w = Math.max(1, Math.min(180, parseInt(document.getElementById('customWorkMins').value) || 35));
+                const b = Math.max(0, Math.min(60, parseInt(document.getElementById('customBreakMins').value) || 7));
+                appState.customWork = w;
+                appState.customBreak = b;
+                saveState();
+                timerState.workSeconds = w * 60;
+                timerState.breakSeconds = b * 60;
+            }
+
+            timerState.remainingSeconds = timerState.workSeconds;
+            updateTimerUI();
+        }
+
+        function applyCustomMinutes() {
+            if (timerState.preset === 'free') {
+                selectPreset('free');
+            }
+        }
+
+        function toggleTimer() {
+            playClickSound();
+            if (timerState.isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerState.isRunning) return;
+            getAudioContext(); // Desbloquea audio en navegador tras interacción del usuario
+            timerState.isRunning = true;
+            updateTimerUI();
+
+            timerState.intervalId = setInterval(() => {
+                if (timerState.remainingSeconds > 0) {
+                    timerState.remainingSeconds -= 1;
+                    updateTimerUI();
+                } else {
+                    handlePhaseComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            timerState.isRunning = false;
+            if (timerState.intervalId) {
+                clearInterval(timerState.intervalId);
+                timerState.intervalId = null;
+            }
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            playClickSound();
+            pauseTimer();
+            timerState.phase = 'work';
+            timerState.isDemoRun = false;
+            timerState.remainingSeconds = timerState.workSeconds;
+            updateTimerUI();
+        }
+
+        // Modo demo de 5 segundos para probar la celebración y recompensas al instante
+        function runQuickDemo() {
+            playClickSound();
+            pauseTimer();
+            timerState.phase = 'work';
+            timerState.isDemoRun = true;
+            timerState.remainingSeconds = 5;
+            showToast('⚡ Modo Demo: completando bloque en 5 segundos...');
+            startTimer();
+        }
+
+        function handlePhaseComplete() {
+            pauseTimer();
+
+            if (timerState.phase === 'work') {
+                // ¡Bloque de estudio completado!
+                const minutesEarned = timerState.isDemoRun 
+                    ? 25 
+                    : Math.max(1, Math.round(timerState.workSeconds / 60));
+
+                appState.completedBlocks += 1;
+                appState.totalMinutes += minutesEarned;
+
+                // Registrar telemetría automática del día, modo e historial
+                const now = new Date();
+                const todayKey = getLocalDateKey(now);
+                appState.dailyMinutes[todayKey] = (appState.dailyMinutes[todayKey] || 0) + minutesEarned;
+                const modeKey = timerState.preset || 'pomodoro';
+                appState.modeCounts[modeKey] = (appState.modeCounts[modeKey] || 0) + 1;
+
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+                appState.sessionHistory.unshift({
+                    dateStr,
+                    timeStr,
+                    mode: modeKey,
+                    minutes: minutesEarned,
+                    isDemo: timerState.isDemoRun
+                });
+                if (appState.sessionHistory.length > 25) {
+                    appState.sessionHistory.length = 25;
+                }
+
+                // Actualizar récord de racha
+                const streaks = calculateStreaks();
+                if (streaks.best > (appState.bestStreak || 0)) {
+                    appState.bestStreak = streaks.best;
+                }
+
+                timerState.isDemoRun = false;
+
+                // Celebración visual y sonora
+                playCelebrationFanfare();
+                petCelebrateTimer = 240; // ~4 segundos de animación alegre
+                accordionBounceTimer = 240;
+                spawnConfettiParticles(45);
+
+                // Comprobar si desbloquea alguna recompensa nueva
+                let newlyUnlocked = null;
+                REWARDS_CONFIG.forEach(r => {
+                    if (appState.completedBlocks >= r.blocksRequired && !appState.unlockedRewards.includes(r.id)) {
+                        appState.unlockedRewards.push(r.id);
+                        newlyUnlocked = r;
+                    }
+                });
+
+                saveState();
+                renderProgressAndRewards();
+                openCelebrationModal(newlyUnlocked);
+
+                // Preparar fase de descanso si tiene minutos de pausa configurados
+                if (timerState.breakSeconds > 0) {
+                    timerState.phase = 'break';
+                    timerState.remainingSeconds = timerState.breakSeconds;
+                } else {
+                    timerState.phase = 'work';
+                    timerState.remainingSeconds = timerState.workSeconds;
+                }
+                updateTimerUI();
+            } else {
+                // Fin del descanso -> vuelta al estudio
+                playAccordionChord([392.00, 493.88, 587.33], 0.5);
+                timerState.phase = 'work';
+                timerState.remainingSeconds = timerState.workSeconds;
+                updateTimerUI();
+                showToast('🔔 ¡Descanso terminado! Listo para el siguiente bloque.');
+            }
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(timerState.remainingSeconds / 60);
+            const secs = timerState.remainingSeconds % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            document.getElementById('timerDisplay').textContent = formatted;
+
+            // Actualizar título de la pestaña del navegador para verlo de reojo
+            const phasePrefix = timerState.phase === 'work' ? '🔥' : '☕';
+            document.title = timerState.isRunning 
+                ? `${phasePrefix} ${formatted} — Focus Desk OS`
+                : 'Focus Desk OS ✦ Tu Rincón de Estudio';
+
+            // Badge de fase y consejo dinámico
+            const badge = document.getElementById('phaseBadge');
+            const subtext = document.getElementById('timerSubtext');
+            const tipText = document.getElementById('companionTipText');
+
+            if (timerState.phase === 'work') {
+                badge.textContent = '🔥 MODO ENFOQUE';
+                badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#e43b44] text-white border-2 border-[#12101c]';
+                subtext.textContent = timerState.isRunning 
+                    ? 'Concentración activa • Tu progreso se guarda solo'
+                    : 'Elige duración y dale a Iniciar';
+                tipText.innerHTML = '<strong>En marcha:</strong> Usa tu <strong>Infinitebook A4</strong> para esquemas y pon lo-fi en tu <strong>Divoom Timebox EVO</strong>.';
+            } else {
+                badge.textContent = '☕ DESCANSO ACTIVO';
+                badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#63c74d] text-[#12101c] border-2 border-[#12101c]';
+                subtext.textContent = 'Pausa merecida • Desconecta la mente';
+                tipText.innerHTML = '<strong>¡Hora de desconectar!</strong> Coge tu <strong>acordeón azul</strong> unos minutos o cambia la animación de tu <strong>Divoom</strong>.';
+            }
+
+            // Botón Start / Pause
+            const startBtn = document.getElementById('startPauseBtn');
+            const startIcon = document.getElementById('startPauseIcon');
+            const startText = document.getElementById('startPauseText');
+
+            if (timerState.isRunning) {
+                startBtn.classList.remove('bg-[#63c74d]', 'text-[#12101c]');
+                startBtn.classList.add('bg-[#feae34]', 'text-[#12101c]');
+                startIcon.textContent = '⏸';
+                startText.textContent = 'PAUSAR';
+            } else {
+                startBtn.classList.remove('bg-[#feae34]');
+                startBtn.classList.add('bg-[#63c74d]', 'text-[#12101c]');
+                startIcon.textContent = '▶';
+                startText.textContent = timerState.phase === 'break' ? 'INICIAR PAUSA' : 'INICIAR';
+            }
+        }
+
+        /* ============================================================================
+         * 5. PROGRESO AUTOMÁTICO, NIVELES Y COFRE DE RECOMPENSAS
+         * ============================================================================
+         */
+        function getCurrentLevelInfo() {
+            let currentIdx = 0;
+            for (let i = 0; i < LEVELS_CONFIG.length; i++) {
+                if (appState.completedBlocks >= LEVELS_CONFIG[i].minBlocks) {
+                    currentIdx = i;
+                }
+            }
+            const current = LEVELS_CONFIG[currentIdx];
+            const next = LEVELS_CONFIG[currentIdx + 1] || null;
+            return { current, next, levelNumber: currentIdx + 1 };
+        }
+
+        function renderProgressAndRewards() {
+            // Contadores principales
+            document.getElementById('statBlocks').textContent = appState.completedBlocks;
+            document.getElementById('statMinutes').textContent = `${appState.totalMinutes}m`;
+
+            const unlockedCount = REWARDS_CONFIG.filter(r => appState.completedBlocks >= r.blocksRequired).length;
+            document.getElementById('statRewards').textContent = `${unlockedCount}/${REWARDS_CONFIG.length}`;
+
+            // Nivel y barra de progreso superior
+            const { current, next } = getCurrentLevelInfo();
+            document.getElementById('levelSubtitle').textContent = `${current.name} • ${appState.completedBlocks} bloque${appState.completedBlocks === 1 ? '' : 's'} completado${appState.completedBlocks === 1 ? '' : 's'}`;
+
+            if (next) {
+                const range = next.minBlocks - current.minBlocks;
+                const progress = appState.completedBlocks - current.minBlocks;
+                const pct = Math.min(100, Math.round((progress / range) * 100));
+                document.getElementById('nextLevelLabel').textContent = 'Sig. mejora';
+                document.getElementById('levelProgressText').textContent = `${appState.completedBlocks}/${next.minBlocks}`;
+                document.getElementById('levelProgressBar').style.width = `${pct}%`;
+            } else {
+                document.getElementById('nextLevelLabel').textContent = 'Nivel Máx.';
+                document.getElementById('levelProgressText').textContent = 'MAX';
+                document.getElementById('levelProgressBar').style.width = '100%';
+            }
+
+            // Lista del Cofre de Recompensas
+            const listEl = document.getElementById('rewardsList');
+            listEl.innerHTML = '';
+
+            let nextLockedBlock = null;
+
+            REWARDS_CONFIG.forEach(reward => {
+                const isUnlocked = appState.completedBlocks >= reward.blocksRequired;
+                if (!isUnlocked && nextLockedBlock === null) {
+                    nextLockedBlock = reward.blocksRequired;
+                }
+
+                const card = document.createElement('div');
+                if (isUnlocked) {
+                    card.className = 'pixel-box-inner p-3 border-l-4 border-l-[#63c74d] bg-[#1e2638] transition';
+                    card.innerHTML = `
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-xl shrink-0">${reward.icon}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-xs sm:text-sm text-white truncate">${reward.title}</span>
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#63c74d]/20 text-[#63c74d] shrink-0">Desbloqueado</span>
+                                </div>
+                                <p class="text-xs text-slate-300 mt-1 leading-relaxed">${reward.description}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const remaining = reward.blocksRequired - appState.completedBlocks;
+                    card.className = 'pixel-box-inner p-2.5 opacity-70 border border-slate-800';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg grayscale">🔒</span>
+                                <div>
+                                    <div class="font-semibold text-xs text-slate-300">Sorpresa #${reward.blocksRequired} bloque${reward.blocksRequired === 1 ? '' : 's'}</div>
+                                    <div class="text-[11px] text-slate-500">Falta${remaining === 1 ? '' : 'n'} ${remaining} bloque${remaining === 1 ? '' : 's'} para abrir</div>
+                                </div>
+                            </div>
+                            <span class="font-pixel text-[10px] text-slate-500">${reward.blocksRequired}★</span>
+                        </div>
+                    `;
+                }
+                listEl.appendChild(card);
+            });
+
+            const hintEl = document.getElementById('nextRewardHint');
+            if (nextLockedBlock !== null) {
+                const diff = nextLockedBlock - appState.completedBlocks;
+                hintEl.textContent = `Próximo en ${diff} blq.`;
+            } else {
+                hintEl.textContent = '¡Todo desbloqueado!';
+            }
+        }
+
+        /* ============================================================================
+         * 6. MODALES, INTERACCIONES CON OBJETOS Y UTILIDADES
+         * ============================================================================
+         */
+        function openCelebrationModal(newlyUnlockedReward) {
+            const modal = document.getElementById('celebrationModal');
+            const rewardCard = document.getElementById('modalRewardCard');
+            const suggestionEl = document.getElementById('modalBreakSuggestion');
+
+            document.getElementById('modalTitle').textContent = `¡BLOQUE #${appState.completedBlocks} COMPLETADO!`;
+            document.getElementById('modalBody').textContent = `Llevas ${appState.totalMinutes} minutos acumulados de concentración pura. ¡Sigue así!`;
+
+            if (newlyUnlockedReward) {
+                rewardCard.classList.remove('hidden');
+                document.getElementById('modalEmoji').textContent = newlyUnlockedReward.icon;
+                document.getElementById('modalRewardTitle').textContent = newlyUnlockedReward.title;
+                document.getElementById('modalRewardDesc').textContent = newlyUnlockedReward.description;
+            } else {
+                rewardCard.classList.add('hidden');
+                document.getElementById('modalEmoji').textContent = '🎉';
+            }
+
+            const randomSuggestion = BREAK_SUGGESTIONS[Math.floor(Math.random() * BREAK_SUGGESTIONS.length)];
+            suggestionEl.textContent = randomSuggestion;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeCelebrationModal() {
+            playClickSound();
+            document.getElementById('celebrationModal').classList.add('hidden');
+        }
+
+        // Interacción al hacer clic en los objetos del Canvas o botones inferiores
+        const DIVOOM_MODES = [
+            { name: 'F1 Pole', msg: '📟 Divoom Timebox EVO: Modo F1 Pole Position activado 🏎️💨' },
+            { name: 'Bolsa +12%', msg: '📟 Divoom Timebox EVO: Gráfica en verde alcista 📈💹' },
+            { name: 'Corazón', msg: '📟 Divoom Timebox EVO: Modo Corazón Pixel Art ❤️✨' },
+            { name: 'MotoGP', msg: '📟 Divoom Timebox EVO: Bandera a cuadros MotoGP 🏁🏍️' },
+            { name: 'Lo-Fi Beats', msg: '📟 Divoom Timebox EVO: Ecualizador Lo-Fi listo para estudiar 🎵' }
+        ];
+
+        function interactObject(objName) {
+            if (objName === 'divoom') {
+                appState.divoomScreen = (appState.divoomScreen + 1) % DIVOOM_MODES.length;
+                saveState();
+                const mode = DIVOOM_MODES[appState.divoomScreen];
+                document.getElementById('divoomModeTag').textContent = `Modo: ${mode.name}`;
+                playClickSound();
+                showSceneBubble(mode.msg);
+                spawnParticlesAt(375, 92, '✨', 6);
+            } else if (objName === 'accordion') {
+                accordionBounceTimer = 90;
+                const chords = [
+                    [261.63, 329.63, 392.00], // Do Mayor
+                    [293.66, 349.23, 440.00], // Re menor
+                    [349.23, 440.00, 523.25], // Fa Mayor
+                    [392.00, 493.88, 587.33]  // Sol Mayor
+                ];
+                const randomChord = chords[Math.floor(Math.random() * chords.length)];
+                playAccordionChord(randomChord, 0.75);
+                showSceneBubble('🪗 ¡Suena ese acordeón azul! Perfecto para despejar la mente en los descansos.');
+                spawnParticlesAt(95, 95, '🎵', 7);
+            } else if (objName === 'infinitebook') {
+                playClickSound();
+                const msgs = OBJECT_MESSAGES.infinitebook;
+                const msg = msgs[Math.floor(Math.random() * msgs.length)];
+                showSceneBubble(msg);
+                spawnParticlesAt(310, 215, '✏️', 5);
+            } else if (objName === 'pet') {
+                petCelebrateTimer = 120;
+                playDogBark();
+                const msgs = OBJECT_MESSAGES.pet;
+                const msg = msgs[Math.floor(Math.random() * msgs.length)];
+                showSceneBubble(msg);
+                spawnParticlesAt(85, 240, '❤️', 7);
+            }
+        }
+
+        function showSceneBubble(text) {
+            const bubble = document.getElementById('sceneBubble');
+            const textEl = document.getElementById('sceneBubbleText');
+            textEl.textContent = text;
+            bubble.classList.remove('hidden');
+
+            if (bubbleTimeout) clearTimeout(bubbleTimeout);
+            bubbleTimeout = setTimeout(() => {
+                bubble.classList.add('hidden');
+            }, 4200);
+        }
+
+        // Ciclo Día / Atardecer / Noche
+        const TIME_MODES = ['auto', 'day', 'sunset', 'night'];
+        function cycleTimeOfDay() {
+            playClickSound();
+            const idx = TIME_MODES.indexOf(appState.timeMode);
+            appState.timeMode = TIME_MODES[(idx + 1) % TIME_MODES.length];
+            saveState();
+            updateThemeUI();
+        }
+
+        function getEffectiveTimeOfDay() {
+            if (appState.timeMode !== 'auto') return appState.timeMode;
+            const hour = new Date().getHours();
+            if (hour >= 7 && hour < 18) return 'day';
+            if (hour >= 18 && hour < 21) return 'sunset';
+            return 'night';
+        }
+
+        function updateThemeUI() {
+            const map = {
+                auto:   { icon: '🌅', label: 'Auto' },
+                day:    { icon: '☀️', label: 'Día' },
+                sunset: { icon: '🌇', label: 'Tarde' },
+                night:  { icon: '🌙', label: 'Noche' }
+            };
+            const current = map[appState.timeMode] || map.auto;
+            document.getElementById('themeIcon').textContent = current.icon;
+            document.getElementById('themeLabel').textContent = current.label;
+        }
+
+        // Copiar URL al portapapeles (compatible con iframes usando execCommand)
+        function copyUrlToClipboard() {
+            playClickSound();
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('💻 ¡Enlace copiado! Pégalo en tu ordenador para estudiar.');
+            } catch (err) {
+                showToast('🔗 Copia la dirección de la barra superior del navegador.');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast-anim bg-[#12101c] border-2 border-[#feae34] text-white text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow-2xl';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) toast.parentNode.removeChild(toast);
+            }, 3300);
+        }
+
+        function confirmResetProgress() {
+            playClickSound();
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeResetProgress() {
+            appState.completedBlocks = 0;
+            appState.totalMinutes = 0;
+            appState.unlockedRewards = [];
+            appState.dailyMinutes = {};
+            appState.modeCounts = { pomodoro: 0, deep: 0, free: 0 };
+            appState.sessionHistory = [];
+            appState.bestStreak = 0;
+            saveState();
+            renderProgressAndRewards();
+            closeResetModal();
+            showToast('🔄 Progreso y estadísticas reiniciados a 0.');
+        }
+
+        /* ============================================================================
+         * 7B. MOTOR DE TELEMETRÍA Y ESTADÍSTICAS AUTOMÁTICAS
+         * ============================================================================
+         */
+        function getLocalDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function calculateStreaks() {
+            const activeDays = Object.keys(appState.dailyMinutes)
+                .filter(k => (appState.dailyMinutes[k] || 0) > 0)
+                .sort();
+
+            if (activeDays.length === 0) {
+                return { current: 0, best: appState.bestStreak || 0 };
+            }
+
+            // Calcular mejor racha histórica entre días consecutivos
+            let maxRun = 1;
+            let run = 1;
+            for (let i = 1; i < activeDays.length; i++) {
+                const prev = new Date(activeDays[i - 1] + 'T12:00:00');
+                const curr = new Date(activeDays[i] + 'T12:00:00');
+                const diffDays = Math.round((curr - prev) / 86400000);
+                if (diffDays === 1) {
+                    run++;
+                    if (run > maxRun) maxRun = run;
+                } else if (diffDays > 1) {
+                    run = 1;
+                }
+            }
+
+            // Calcular racha actual contando hacia atrás desde hoy o ayer
+            let currentRun = 0;
+            const checkDate = new Date();
+            checkDate.setHours(12, 0, 0, 0);
+            const todayKey = getLocalDateKey(checkDate);
+
+            if (!appState.dailyMinutes[todayKey]) {
+                // Si hoy aún no ha estudiado, comprobamos si estudió ayer para mantener viva la racha
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            while (appState.dailyMinutes[getLocalDateKey(checkDate)] > 0) {
+                currentRun++;
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            const best = Math.max(maxRun, currentRun, appState.bestStreak || 0);
+            return { current: currentRun, best };
+        }
+
+        function openStatsModal() {
+            playClickSound();
+            renderStatsDashboard();
+            document.getElementById('statsModal').classList.remove('hidden');
+        }
+
+        function closeStatsModal() {
+            playClickSound();
+            document.getElementById('statsModal').classList.add('hidden');
+        }
+
+        function renderStatsDashboard() {
+            const totalMins = appState.totalMinutes || 0;
+            const hours = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            document.getElementById('kpiTotalTime').textContent = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+            document.getElementById('kpiTotalBlocksSub').textContent = `${appState.completedBlocks} bloque${appState.completedBlocks === 1 ? '' : 's'}`;
+
+            // Rachas
+            const streaks = calculateStreaks();
+            document.getElementById('kpiCurrentStreak').textContent = `${streaks.current} día${streaks.current === 1 ? '' : 's'}`;
+            document.getElementById('kpiBestStreak').textContent = `Récord: ${streaks.best}d`;
+
+            // Récord diario y media por día activo
+            const entries = Object.entries(appState.dailyMinutes).filter(([, m]) => m > 0);
+            let bestMins = 0;
+            let bestDateLabel = 'Sin datos aún';
+            let sumActiveMins = 0;
+
+            entries.forEach(([dateKey, m]) => {
+                sumActiveMins += m;
+                if (m > bestMins) {
+                    bestMins = m;
+                    const parts = dateKey.split('-');
+                    bestDateLabel = `${parts[2]}/${parts[1]}/${parts[0].slice(2)}`;
+                }
+            });
+
+            document.getElementById('kpiBestDay').textContent = `${bestMins}m`;
+            document.getElementById('kpiBestDayDate').textContent = bestMins > 0 ? `El ${bestDateLabel}` : 'Mejor vuelta';
+
+            const dailyAvg = entries.length > 0 ? Math.round(sumActiveMins / entries.length) : 0;
+            document.getElementById('kpiDailyAvg').textContent = `${dailyAvg}m`;
+
+            // Gráfico de los últimos 7 días
+            const chartEl = document.getElementById('weeklyChartContainer');
+            chartEl.innerHTML = '';
+            const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const last7 = [];
+            let maxWeekMins = 30; // Escala mínima visual de 30 min
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = getLocalDateKey(d);
+                const val = appState.dailyMinutes[key] || 0;
+                if (val > maxWeekMins) maxWeekMins = val;
+                last7.push({
+                    key,
+                    label: i === 0 ? 'Hoy' : dayNames[d.getDay()],
+                    minutes: val,
+                    isToday: i === 0
+                });
+            }
+
+            const todayObj = last7[last7.length - 1];
+            document.getElementById('chartLegendHint').textContent = `Hoy: ${todayObj.minutes} min`;
+
+            last7.forEach(item => {
+                const heightPct = item.minutes > 0 ? Math.max(12, Math.round((item.minutes / maxWeekMins) * 100)) : 4;
+                const barColor = item.isToday
+                    ? 'bg-gradient-to-t from-[#feae34] to-[#fee761] border border-[#12101c]'
+                    : item.minutes > 0
+                        ? 'bg-gradient-to-t from-[#0099db] to-[#38b6ff] border border-[#12101c]'
+                        : 'bg-slate-800/80';
+
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center justify-end h-full';
+                col.innerHTML = `
+                    <span class="text-[10px] font-bold ${item.isToday ? 'text-amber-300' : 'text-slate-300'} mb-1">
+                        ${item.minutes > 0 ? item.minutes + 'm' : ''}
+                    </span>
+                    <div class="w-full max-w-[34px] ${barColor} rounded-t transition-all duration-500" style="height: ${heightPct}%" title="${item.label}: ${item.minutes} min"></div>
+                    <span class="text-[10px] mt-1.5 ${item.isToday ? 'font-bold text-[#feae34]' : 'text-slate-400'}">${item.label}</span>
+                `;
+                chartEl.appendChild(col);
+            });
+
+            // Desglose por modos de estudio
+            const cPom = appState.modeCounts.pomodoro || 0;
+            const cDeep = appState.modeCounts.deep || 0;
+            const cFree = appState.modeCounts.free || 0;
+            const totalModeBlocks = cPom + cDeep + cFree;
+
+            if (totalModeBlocks > 0) {
+                const pPom = Math.round((cPom / totalModeBlocks) * 100);
+                const pDeep = Math.round((cDeep / totalModeBlocks) * 100);
+                const pFree = Math.max(0, 100 - pPom - pDeep);
+
+                document.getElementById('barModePomodoro').style.width = `${pPom}%`;
+                document.getElementById('barModeDeep').style.width = `${pDeep}%`;
+                document.getElementById('barModeFree').style.width = `${pFree}%`;
+
+                document.getElementById('statModePomodoro').textContent = `${cPom} blq (${pPom}%)`;
+                document.getElementById('statModeDeep').textContent = `${cDeep} blq (${pDeep}%)`;
+                document.getElementById('statModeFree').textContent = `${cFree} blq (${pFree}%)`;
+            } else {
+                document.getElementById('barModePomodoro').style.width = '34%';
+                document.getElementById('barModeDeep').style.width = '33%';
+                document.getElementById('barModeFree').style.width = '33%';
+                document.getElementById('statModePomodoro').textContent = '0 blq (0%)';
+                document.getElementById('statModeDeep').textContent = '0 blq (0%)';
+                document.getElementById('statModeFree').textContent = '0 blq (0%)';
+            }
+
+            // Historial reciente
+            const histEl = document.getElementById('recentSessionsList');
+            if (appState.sessionHistory.length === 0) {
+                histEl.innerHTML = '<p class="text-slate-400 italic text-center py-6">Aún no hay sesiones registradas. ¡Completa tu primer bloque!</p>';
+            } else {
+                const modeBadges = {
+                    pomodoro: { label: '25/5', color: 'text-rose-400' },
+                    deep:     { label: '50/10', color: 'text-sky-400' },
+                    free:     { label: 'Libre', color: 'text-amber-300' }
+                };
+                histEl.innerHTML = appState.sessionHistory.map(s => {
+                    const badge = modeBadges[s.mode] || modeBadges.pomodoro;
+                    return `
+                        <div class="flex items-center justify-between bg-[#141726] px-2.5 py-1.5 rounded border border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400">${s.dateStr} ${s.timeStr}</span>
+                                <span class="font-bold ${badge.color}">${badge.label}</span>
+                            </div>
+                            <span class="font-bold text-[#63c74d]">+${s.minutes} min</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        /* ============================================================================
+         * 8. MOTOR GRÁFICO PIXEL ART EN CANVAS (HABITACIÓN COZY VIVA Y EVOLUTIVA)
+         * ============================================================================
+         */
+        function pxRect(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function spawnParticlesAt(x, y, symbol, count = 6) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x + (Math.random() * 24 - 12),
+                    y: y + (Math.random() * 14 - 7),
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: -0.8 - Math.random() * 1.4,
+                    life: 55 + Math.random() * 25,
+                    symbol
+                });
+            }
+        }
+
+        function spawnConfettiParticles(count = 40) {
+            const symbols = ['🎉', '⭐', '❤️', '🎵', '🏎️', '✨'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: 40 + Math.random() * 400,
+                    y: 40 + Math.random() * 140,
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: -1.5 - Math.random() * 2,
+                    life: 80 + Math.random() * 40,
+                    symbol: symbols[Math.floor(Math.random() * symbols.length)]
+                });
+            }
+        }
+
+        // Detectar clics directamente dentro del escenario Canvas
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            // Zona Balda Izquierda: Acordeón Azul (x: 40..135, y: 55..118)
+            if (cx >= 40 && cx <= 135 && cy >= 55 && cy <= 118) {
+                interactObject('accordion');
+            }
+            // Zona Balda Derecha: Divoom Timebox EVO (x: 345..425, y: 50..118)
+            else if (cx >= 345 && cx <= 425 && cy >= 50 && cy <= 118) {
+                interactObject('divoom');
+            }
+            // Zona Infinitebook A4 sobre la mesa (x: 278..355, y: 195..238)
+            else if (cx >= 278 && cx <= 355 && cy >= 195 && cy <= 238) {
+                interactObject('infinitebook');
+            }
+            // Zona Perrito en su cama (x: 45..130, y: 215..275)
+            else if (cx >= 45 && cx <= 130 && cy >= 215 && cy <= 275) {
+                interactObject('pet');
+            }
+        });
+
+        function drawRoomScene() {
+            animFrame++;
+            if (petCelebrateTimer > 0) petCelebrateTimer--;
+            if (accordionBounceTimer > 0) accordionBounceTimer--;
+
+            const tod = getEffectiveTimeOfDay();
+            const blocks = appState.completedBlocks;
+
+            // 1. PARED DE FONDO Y SUELO DE MADERA
+            const wallColor = tod === 'night' ? '#1c192e' : (tod === 'sunset' ? '#2c2238' : '#2a314d');
+            const wallTrim = tod === 'night' ? '#131020' : '#1e2338';
+            pxRect(0, 0, 480, 235, wallColor);
+            pxRect(0, 235, 480, 75, '#3e2731'); // Suelo cálido
+            pxRect(0, 232, 480, 4, wallTrim);   // Rodapié
+
+            // 2. VENTANA CENTRAL CON CIELO DINÁMICO (DÍA / ATARDECER / NOCHE)
+            const winX = 165, winY = 34, winW = 150, winH = 112;
+            pxRect(winX - 6, winY - 6, winW + 12, winH + 12, '#12101c'); // Marco exterior
+            pxRect(winX - 3, winY - 3, winW + 6, winH + 6, '#5a3921');   // Marco madera
+
+            if (tod === 'day') {
+                pxRect(winX, winY, winW, winH, '#5fcde4');
+                pxRect(winX, winY + 65, winW, 47, '#8be4f5');
+                // Nubes pixel art moviéndose despacio
+                const cloudOffset = Math.floor(animFrame * 0.15) % (winW + 40);
+                const cx = winX + ((cloudOffset - 30 + winW) % winW);
+                pxRect(cx, winY + 22, 26, 8, '#ffffff');
+                pxRect(cx + 5, winY + 17, 16, 6, '#ffffff');
+            } else if (tod === 'sunset') {
+                pxRect(winX, winY, winW, 45, '#d95763');
+                pxRect(winX, winY + 45, winW, 38, '#feae34');
+                pxRect(winX, winY + 83, winW, 29, '#fee761');
+                // Sol poniéndose
+                pxRect(winX + 62, winY + 58, 24, 24, '#fff8c9');
+            } else {
+                pxRect(winX, winY, winW, winH, '#0f1329');
+                // Luna pixel art
+                pxRect(winX + 108, winY + 16, 18, 18, '#fee761');
+                pxRect(winX + 114, winY + 14, 14, 14, '#0f1329');
+                // Estrellas parpadeando
+                const stars = [[20, 22], [48, 38], [82, 18], [32, 68], [95, 55], [130, 48]];
+                stars.forEach(([sx, sy], i) => {
+                    if ((Math.floor(animFrame / 25) + i) % 3 !== 0) {
+                        pxRect(winX + sx, winY + sy, 2, 2, '#ffffff');
+                    }
+                });
+            }
+
+            // Silueta de montañas/ciudad lejana en la ventana
+            pxRect(winX, winY + 90, 45, 22, tod === 'night' ? '#19223c' : '#3f5a78');
+            pxRect(winX + 40, winY + 82, 55, 30, tod === 'night' ? '#141c33' : '#324861');
+            pxRect(winX + 90, winY + 88, 60, 24, tod === 'night' ? '#19223c' : '#3f5a78');
+
+            // Cruceta de la ventana
+            pxRect(winX + winW / 2 - 2, winY, 4, winH, '#5a3921');
+            pxRect(winX, winY + winH / 2 - 2, winW, 4, '#5a3921');
+
+            // 3. BALDA IZQUIERDA (ACORDEÓN AZUL + TROFEO EVOLUTIVO)
+            pxRect(32, 114, 112, 8, '#73462c');
+            pxRect(32, 122, 112, 3, '#4a2b1a');
+            pxRect(44, 125, 6, 10, '#12101c');
+            pxRect(126, 125, 6, 10, '#12101c');
+
+            // Dibujar Acordeón Azul (Eastar) sobre la balda izquierda
+            const accShake = (accordionBounceTimer > 0 || timerState.phase === 'break') 
+                ? Math.sin(animFrame * 0.35) * 2 
+                : 0;
+            drawPixelAccordion(48 + accShake, 68);
+
+            // Desbloqueo Nivel 5 (16+ bloques): Trofeo Dorado en la balda izquierda
+            if (blocks >= 16) {
+                pxRect(114, 106, 16, 8, '#73462c');
+                pxRect(117, 108, 10, 6, '#feae34');
+                pxRect(120, 101, 4, 7, '#fee761');
+                pxRect(115, 89, 14, 12, '#fee761');
+                pxRect(113, 91, 2, 6, '#feae34');
+                pxRect(129, 91, 2, 6, '#feae34');
+            }
+
+            // 4. BALDA DERECHA (DIVOOM TIMEBOX EVO + COCHE F1 + PLANTA EVOLUTIVA)
+            pxRect(336, 114, 112, 8, '#73462c');
+            pxRect(336, 122, 112, 3, '#4a2b1a');
+            pxRect(348, 125, 6, 10, '#12101c');
+            pxRect(430, 125, 6, 10, '#12101c');
+
+            // Dibujar Altavoz LED Divoom Timebox EVO
+            drawPixelDivoom(352, 62, animFrame);
+
+            // Desbloqueo Nivel 2 (2+ bloques): Mini Coche F1 Rojo en la balda derecha
+            if (blocks >= 2) {
+                drawPixelF1Car(404, 101);
+            }
+
+            // Desbloqueo Nivel 3 (5+ bloques): Plantita Pixel Art en maceta
+            if (blocks >= 5) {
+                pxRect(418, 76, 14, 12, '#d95763'); // Maceta
+                pxRect(423, 66, 4, 10, '#38b764');  // Tallo
+                pxRect(417, 68, 6, 4, '#63c74d');   // Hoja izq
+                pxRect(427, 64, 6, 4, '#63c74d');   // Hoja der
+            }
+
+            // 5. ESCRITORIO PRINCIPAL
+            const deskX = 115, deskY = 205, deskW = 285, deskH = 14;
+            pxRect(deskX, deskY, deskW, deskH, '#8b5a3c');
+            pxRect(deskX, deskY + deskH, deskW, 5, '#5a3921');
+            // Patas de la mesa
+            pxRect(deskX + 14, deskY + 19, 12, 68, '#262b44');
+            pxRect(deskX + deskW - 26, deskY + 19, 12, 68, '#262b44');
+
+            // 6. MONITOR DE ORDENADOR + TECLADO EN EL ESCRITORIO
+            const monX = 165, monY = 142, monW = 96, monH = 54;
+            // Soporte del monitor
+            pxRect(monX + 40, monY + monH, 16, 9, '#3a4466');
+            pxRect(monX + 30, monY + monH + 7, 36, 3, '#5a6988');
+            // Carcasa monitor
+            pxRect(monX, monY, monW, monH, '#12101c');
+            pxRect(monX + 4, monY + 4, monW - 8, monH - 10, '#1e2638');
+
+            // Pantalla del monitor reflejando el estado del temporizador
+            if (timerState.phase === 'work') {
+                pxRect(monX + 10, monY + 10, 34, 6, '#38b6ff');
+                pxRect(monX + 10, monY + 20, 56, 4, '#63c74d');
+                pxRect(monX + 10, monY + 28, 44, 4, '#feae34');
+                if (timerState.isRunning && Math.floor(animFrame / 20) % 2 === 0) {
+                    pxRect(monX + 58, monY + 28, 6, 4, '#ffffff'); // Cursor parpadeando
+                }
+            } else {
+                // Pantalla en descanso: icono café / pausa
+                pxRect(monX + 36, monY + 16, 20, 14, '#feae34');
+                pxRect(monX + 40, monY + 10, 3, 4, '#ffffff');
+                pxRect(monX + 48, monY + 10, 3, 4, '#ffffff');
+            }
+
+            // Teclado y ratón
+            pxRect(178, 200, 66, 4, '#3a4466');
+            pxRect(252, 200, 10, 4, '#5a6988');
+
+            // Taza humeante en la esquina izquierda de la mesa
+            pxRect(132, 192, 14, 13, '#e43b44');
+            pxRect(146, 195, 4, 7, '#e43b44');
+            const steamOffset = Math.sin(animFrame * 0.08) * 2;
+            pxRect(136 + steamOffset, 184, 2, 5, 'rgba(255,255,255,0.6)');
+            pxRect(141 - steamOffset, 181, 2, 6, 'rgba(255,255,255,0.6)');
+
+            // 7. CUADERNO INFINITEBOOK A4 + ROTULADORES A LA DERECHA DEL TECLADO
+            drawPixelInfinitebook(282, 197, blocks);
+
+            // 8. PERRITO COMPAÑERO EN SU CAMITA (ESQUINA INFERIOR IZQUIERDA)
+            const petAwake = petCelebrateTimer > 0 || timerState.phase === 'break' || !timerState.isRunning;
+            drawCozyPet(48, 232, petAwake, animFrame);
+
+            // 9. LUZ AMBIENTAL CÁLIDA DE NOCHE
+            if (tod === 'night') {
+                ctx.fillStyle = 'rgba(254, 174, 52, 0.06)';
+                ctx.beginPath();
+                ctx.arc(375, 85, 85, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 10. PARTÍCULAS FLOTANTES (NOTAS, CORAZONES, CONFETI)
+            updateAndDrawParticles();
+
+            requestAnimationFrame(drawRoomScene);
+        }
+
+        function drawPixelAccordion(x, y) {
+            // Caja izquierda (bajos)
+            pxRect(x, y + 4, 14, 38, '#0099db');
+            pxRect(x + 2, y + 8, 3, 3, '#ffffff');
+            pxRect(x + 2, y + 16, 3, 3, '#ffffff');
+            pxRect(x + 2, y + 24, 3, 3, '#ffffff');
+
+            // Fuelle plegado
+            const bellowsColors = ['#f4f4f4', '#3a4466', '#f4f4f4', '#3a4466', '#f4f4f4'];
+            bellowsColors.forEach((col, i) => {
+                pxRect(x + 14 + i * 4, y + 6, 4, 34, col);
+            });
+
+            // Caja derecha (melodía azul)
+            pxRect(x + 34, y + 2, 16, 42, '#0099db');
+            pxRect(x + 36, y + 5, 12, 36, '#38b6ff');
+            // Botones blancos
+            for (let row = 0; row < 5; row++) {
+                pxRect(x + 41, y + 8 + row * 6, 4, 4, '#ffffff');
+            }
+        }
+
+        function drawPixelDivoom(x, y, frame) {
+            // Carcasa negra mate del Divoom Timebox EVO
+            pxRect(x, y, 46, 52, '#12101c');
+            pxRect(x + 2, y + 2, 42, 48, '#262b44');
+            // Matriz LED 16x16 interior
+            const sx = x + 6, sy = y + 6, sw = 34, sh = 34;
+            pxRect(sx, sy, sw, sh, '#09080f');
+
+            const mode = appState.divoomScreen;
+            if (mode === 0) {
+                // F1 Coche rojo animado en pantalla LED
+                const shift = Math.floor(frame / 12) % 3;
+                pxRect(sx + 6 + shift, sy + 18, 20, 6, '#e43b44');
+                pxRect(sx + 12 + shift, sy + 13, 8, 5, '#e43b44');
+                pxRect(sx + 8 + shift, sy + 22, 5, 5, '#ffffff');
+                pxRect(sx + 20 + shift, sy + 22, 5, 5, '#ffffff');
+            } else if (mode === 1) {
+                // Gráfico de bolsa verde subiendo
+                pxRect(sx + 5, sy + 24, 4, 6, '#63c74d');
+                pxRect(sx + 11, sy + 20, 4, 10, '#63c74d');
+                pxRect(sx + 17, sy + 15, 4, 15, '#63c74d');
+                pxRect(sx + 23, sy + 9, 4, 21, '#a7f070');
+            } else if (mode === 2) {
+                // Corazón latiendo
+                const pulse = Math.floor(frame / 18) % 2;
+                const col = pulse ? '#ff4d6d' : '#e43b44';
+                pxRect(sx + 9, sy + 11, 6, 6, col);
+                pxRect(sx + 19, sy + 11, 6, 6, col);
+                pxRect(sx + 7, sy + 15, 20, 7, col);
+                pxRect(sx + 11, sy + 22, 12, 4, col);
+                pxRect(sx + 15, sy + 26, 4, 3, col);
+            } else if (mode === 3) {
+                // Bandera a cuadros MotoGP
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        const isWhite = (r + c + Math.floor(frame / 15)) % 2 === 0;
+                        pxRect(sx + 7 + c * 5, sy + 7 + r * 5, 5, 5, isWhite ? '#ffffff' : '#3a4466');
+                    }
+                }
+            } else {
+                // Ecualizador musical
+                for (let b = 0; b < 5; b++) {
+                    const h = 6 + Math.abs(Math.sin(frame * 0.15 + b)) * 20;
+                    pxRect(sx + 5 + b * 5, sy + 30 - h, 3, h, b % 2 === 0 ? '#feae34' : '#38b6ff');
+                }
+            }
+
+            // Rejilla inferior del altavoz
+            pxRect(x + 8, y + 43, 30, 3, '#12101c');
+        }
+
+        function drawPixelF1Car(x, y) {
+            pxRect(x + 2, y + 6, 30, 5, '#e43b44');
+            pxRect(x + 12, y + 2, 10, 4, '#e43b44');
+            pxRect(x, y + 4, 4, 7, '#ffffff');   // Alerón trasero
+            pxRect(x + 30, y + 8, 5, 3, '#ffffff'); // Alerón delantero
+            pxRect(x + 6, y + 8, 6, 6, '#12101c');  // Rueda trasera
+            pxRect(x + 22, y + 8, 6, 6, '#12101c'); // Rueda delantera
+        }
+
+        function drawPixelInfinitebook(x, y, blocks) {
+            // Cuaderno abierto en perspectiva sobre el escritorio
+            pxRect(x, y, 48, 8, '#12101c');      // Cubierta negra exterior
+            pxRect(x + 3, y - 2, 20, 8, '#f4f4f4'); // Página izquierda blanca
+            pxRect(x + 25, y - 2, 20, 8, '#f4f4f4'); // Página derecha blanca
+            pxRect(x + 23, y - 2, 2, 9, '#5a6988');  // Espiral central
+
+            // Esquemas de colores en las páginas (crecen con los bloques completados)
+            if (blocks >= 1) {
+                pxRect(x + 6, y, 12, 2, '#0099db');
+                pxRect(x + 6, y + 3, 9, 2, '#e43b44');
+            }
+            if (blocks >= 3) {
+                pxRect(x + 28, y, 13, 2, '#63c74d');
+                pxRect(x + 28, y + 3, 10, 2, '#0099db');
+            }
+
+            // Rotuladores de colores al lado del cuaderno
+            pxRect(x + 52, y + 2, 14, 3, '#12101c');
+            pxRect(x + 63, y + 2, 3, 3, '#0099db'); // Capuchón azul
+            pxRect(x + 52, y + 6, 14, 3, '#12101c');
+            pxRect(x + 63, y + 6, 3, 3, '#e43b44'); // Capuchón rojo
+        }
+
+        function drawCozyPet(x, y, isAwake, frame) {
+            // Camita acogedora azul/gris a juego con el estudio
+            pxRect(x, y + 30, 76, 15, '#2b4c7e');
+            pxRect(x + 4, y + 27, 68, 5, '#4b7bec');
+
+            const bounce = isAwake ? Math.abs(Math.sin(frame * 0.26)) * 5 : Math.sin(frame * 0.06) * 0.8;
+            const py = y + 6 - bounce;
+
+            // Patitas delanteras descansando sobre el borde de la cama
+            pxRect(x + 15, py + 24, 8, 5, '#f5e6d3');
+            pxRect(x + 28, py + 24, 8, 5, '#f5e6d3');
+
+            // Cuerpo de perrito color caramelo cálido
+            pxRect(x + 18, py + 9, 34, 18, '#d98a4e');
+            pxRect(x + 20, py + 13, 14, 12, '#f5e6d3'); // Pechito crema
+
+            // Colita moviéndose alegremente (más rápido cuando está despierto/contento)
+            const tailSpeed = isAwake ? 0.45 : 0.12;
+            const tailAmp = isAwake ? 4 : 1.5;
+            const tailWag = Math.sin(frame * tailSpeed) * tailAmp;
+            pxRect(x + 51, py + 8 + tailWag, 9, 5, '#b86b35');
+            pxRect(x + 56, py + 5 + tailWag, 5, 5, '#f5e6d3'); // Puntita blanca en la cola
+
+            // Cabeza del perrito
+            pxRect(x + 12, py - 5, 25, 19, '#e59a5c');
+            // Hocico crema
+            pxRect(x + 10, py + 4, 14, 9, '#f5e6d3');
+            // Trufa (nariz negra brillante)
+            pxRect(x + 10, py + 4, 4, 4, '#12101c');
+
+            // Orejas caídas de perrito (color marrón chocolate)
+            const earFlop = isAwake ? Math.sin(frame * 0.26) * 1.5 : 0;
+            pxRect(x + 29, py - 3 + earFlop, 8, 15, '#7a4426');
+            pxRect(x + 10, py - 4 + earFlop, 5, 11, '#7a4426');
+
+            // Collar rojo con chapita dorada
+            pxRect(x + 16, py + 13, 21, 3, '#e43b44');
+            pxRect(x + 20, py + 15, 3, 3, '#fee761');
+
+            if (isAwake) {
+                // Ojitos abiertos felices y lengüita rosa fuera
+                pxRect(x + 17, py - 1, 3, 4, '#12101c');
+                pxRect(x + 18, py - 1, 1, 1, '#ffffff'); // Brillo en el ojo
+                pxRect(x + 25, py - 1, 3, 4, '#12101c');
+                pxRect(x + 26, py - 1, 1, 1, '#ffffff');
+                // Lengüita fuera
+                pxRect(x + 13, py + 11, 4, 4, '#ff6b81');
+            } else {
+                // Ojitos cerrados durmiendo tranquilo + Zzz flotando
+                pxRect(x + 16, py + 1, 4, 2, '#12101c');
+                pxRect(x + 24, py + 1, 4, 2, '#12101c');
+                if (Math.floor(frame / 35) % 2 === 0) {
+                    ctx.fillStyle = '#38b6ff';
+                    ctx.font = 'bold 10px monospace';
+                    ctx.fillText('zZ', x + 41, py - 5);
+                }
+            }
+        }
+
+        function updateAndDrawParticles() {
+            ctx.font = '14px sans-serif';
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 1;
+
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30));
+                ctx.fillText(p.symbol, p.x, p.y);
+                ctx.globalAlpha = 1;
+
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        /* ============================================================================
+         * 9. INICIALIZACIÓN AL CARGAR LA PÁGINA
+         * ============================================================================
+         */
+        window.onload = function () {
+            loadState();
+            const initialMode = DIVOOM_MODES[appState.divoomScreen] || DIVOOM_MODES[0];
+            document.getElementById('divoomModeTag').textContent = `Modo: ${initialMode.name}`;
+            selectPreset('pomodoro');
+            renderProgressAndRewards();
+            requestAnimationFrame(drawRoomScene);
+        };
+    </script>
+</body>
+</html>
