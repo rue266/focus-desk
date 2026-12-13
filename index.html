@@ -171,6 +171,12 @@
                 <span>Stats</span>
             </button>
 
+            <!-- Botón Guía Visual del Acordeón -->
+            <button onclick="openAccordionModal()" class="pixel-btn bg-[#63c74d] text-[#12101c] text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Tips y tutoriales visuales para tu acordeón azul">
+                <span>🪗</span>
+                <span class="hidden sm:inline">Acordeón</span>
+            </button>
+
             <!-- Botón Sonido -->
             <button id="soundToggleBtn" onclick="toggleSound()" class="pixel-btn bg-[#3a4466] text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5" title="Activar/Silenciar audio">
                 <span id="soundIcon">🔊</span>
@@ -249,17 +255,26 @@
 
             <!-- PANEL DEL TEMPORIZADOR -->
             <div class="pixel-box p-4 sm:p-5">
-                <!-- Estado actual (Estudio / Descanso) -->
-                <div class="flex items-center justify-between mb-3">
+                <!-- Estado actual (Estudio / Descanso) + Selector de Melodía -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span id="phaseBadge" class="font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#e43b44] text-white border-2 border-[#12101c]">
                         🔥 MODO ENFOQUE
                     </span>
-                    <button onclick="runQuickDemo()" class="text-[11px] text-slate-400 hover:text-amber-300 underline decoration-dotted transition" title="Simula que termina un bloque en 5 segundos para probar las recompensas">
-                        ⚡ Demo 5s
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <select id="alarmMelodySelect" onchange="changeAlarmMelody()" class="bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-[11px] text-amber-300 font-medium focus:outline-none focus:border-amber-400" title="Elige la melodía de acordeón al acabar el tiempo">
+                            <option value="4">🪗 Fanfarria Acordeón</option>
+                            <option value="0">🪗 Vals Francés</option>
+                            <option value="1">🪗 Melodía París</option>
+                            <option value="2">🪗 Tarantella Alegre</option>
+                            <option value="3">🪗 Paseo Suave</option>
+                        </select>
+                        <button onclick="runQuickDemo()" class="text-[11px] text-slate-400 hover:text-amber-300 underline decoration-dotted transition" title="Simula que termina un bloque en 5 segundos para probar las recompensas">
+                            ⚡ Demo 5s
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Reloj Digital Gigante -->
+                <!-- Reloj Digital Gigante + Banner de Alarma Activa -->
                 <div class="pixel-box-inner py-4 px-3 text-center mb-4 relative">
                     <div id="timerDisplay" class="font-pixel text-4xl sm:text-5xl text-[#f4f4f4] tracking-wider drop-shadow-[0_4px_0_#12101c]">
                         25:00
@@ -267,33 +282,45 @@
                     <p id="timerSubtext" class="text-xs text-slate-400 mt-2">
                         Bloque Pomodoro • +1 recompensa al completar
                     </p>
+
+                    <!-- Botón para detener la alarma cuando termina el tiempo -->
+                    <div id="alarmStopBanner" class="hidden mt-3 pt-3 border-t border-amber-500/40">
+                        <p id="alarmBannerMsg" class="text-xs sm:text-sm font-bold text-amber-300 mb-2 animate-pulse">
+                            🎉 ¡Lo has conseguido! Tiempo completado
+                        </p>
+                        <button onclick="stopAlarmAndContinue()" class="w-full pixel-btn bg-[#feae34] text-[#12101c] font-pixel text-[11px] py-2.5 px-3 rounded-lg">
+                            🔕 PARAR ALARMA
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Selector Rápido de 1 Clic (3 Modos) -->
+                <!-- Botones de 1 Clic: 25/5 | 50/10 | Libre -->
                 <div class="grid grid-cols-3 gap-2 mb-3">
                     <button id="modeBtn-pomodoro" onclick="selectPreset('pomodoro')" class="pixel-btn pixel-btn-active bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
-                        <div class="font-bold text-xs sm:text-sm text-white">25 / 5</div>
-                        <div class="text-[10px] text-slate-300">Pomodoro</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-white">25/5</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Pomodoro</div>
                     </button>
                     <button id="modeBtn-deep" onclick="selectPreset('deep')" class="pixel-btn bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
-                        <div class="font-bold text-xs sm:text-sm text-white">50 / 10</div>
-                        <div class="text-[10px] text-slate-300">Profundo</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-white">50/10</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Profundo</div>
                     </button>
                     <button id="modeBtn-free" onclick="selectPreset('free')" class="pixel-btn bg-[#3a4466] py-2.5 px-2 rounded-lg text-center">
-                        <div class="font-bold text-xs sm:text-sm text-amber-300">Libre</div>
-                        <div class="text-[10px] text-slate-300">A tu aire</div>
+                        <div class="font-pixel text-[10px] sm:text-xs text-white">Libre</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">A tu ritmo</div>
                     </button>
                 </div>
 
-                <!-- Panel desplegable solo para Modo Libre -->
-                <div id="freeModeControls" class="hidden pixel-box-inner p-3 mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <label for="customWorkMins" class="text-xs text-slate-300 font-medium">Estudio (min):</label>
-                        <input id="customWorkMins" type="number" min="1" max="180" value="35" onchange="applyCustomMinutes()" class="w-16 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                <!-- Selector rápido solo visible en modo Libre -->
+                <div id="freeModeControls" class="hidden mb-3 pixel-box-inner p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-1.5">
+                        <label for="customWorkMins" class="text-slate-300">Estudio:</label>
+                        <input id="customWorkMins" type="number" min="1" max="180" value="35" onchange="applyCustomMinutes()" class="w-14 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center font-bold text-amber-300">
+                        <span class="text-slate-400">m</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <label for="customBreakMins" class="text-xs text-slate-300 font-medium">Pausa:</label>
-                        <input id="customBreakMins" type="number" min="0" max="60" value="7" onchange="applyCustomMinutes()" class="w-14 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center text-sm font-bold text-emerald-300 focus:outline-none focus:border-emerald-400">
+                    <div class="flex items-center gap-1.5">
+                        <label for="customBreakMins" class="text-slate-300">Pausa:</label>
+                        <input id="customBreakMins" type="number" min="0" max="60" value="7" onchange="applyCustomMinutes()" class="w-14 bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-center font-bold text-sky-300">
+                        <span class="text-slate-400">m</span>
                     </div>
                 </div>
 
@@ -358,7 +385,7 @@
     <div id="celebrationModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="pixel-box max-w-md w-full p-5 sm:p-6 text-center relative border-4 border-[#feae34]">
             <div class="text-4xl mb-2" id="modalEmoji">🎉</div>
-            <h3 id="modalTitle" class="font-pixel text-sm sm:text-base text-[#feae34] mb-2">¡BLOQUE COMPLETADO!</h3>
+            <h3 id="modalTitle" class="font-pixel text-sm sm:text-base text-[#feae34] mb-2">¡LO HAS CONSEGUIDO!</h3>
             <p id="modalBody" class="text-sm text-slate-200 mb-4 leading-relaxed">
                 ¡Brutal! Has sumado un bloque más de estudio concentrado.
             </p>
@@ -379,7 +406,7 @@
             </div>
 
             <button onclick="closeCelebrationModal()" class="w-full pixel-btn bg-[#63c74d] text-[#12101c] font-pixel text-xs py-3.5 px-4 rounded-lg">
-                ¡GENIAL, A DESCANSAR!
+                🔕 PARAR ALARMA Y DESCANSAR
             </button>
         </div>
     </div>
@@ -493,6 +520,159 @@
         </div>
     </div>
 
+    <!-- MODAL DE GUÍA VISUAL Y TUTORIALES DEL ACORDEÓN -->
+    <div id="accordionModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="pixel-box max-w-2xl w-full p-4 sm:p-6 relative border-4 border-[#63c74d] max-h-[92vh] overflow-y-auto">
+            <!-- Cabecera -->
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-slate-700/80">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🪗</span>
+                    <div>
+                        <h3 class="font-pixel text-xs sm:text-sm text-[#63c74d]">GUÍA ACORDEÓN EASTAR (7+3)</h3>
+                        <p class="text-[11px] text-slate-300">Adaptado exactamente a tu modelo azul de 7 teclas + válvula y 2 bajos</p>
+                    </div>
+                </div>
+                <button onclick="closeAccordionModal()" class="pixel-btn bg-[#e43b44] text-white font-pixel text-xs px-3 py-2 rounded-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Esquema Visual Interactivo del Acordeón Eastar -->
+            <div class="pixel-box-inner p-3.5 sm:p-4 mb-4">
+                <div class="text-xs font-bold text-amber-300 mb-2.5 flex items-center justify-between">
+                    <span>🗺️ TUS BOTONES EXACTOS (PRUÉBALOS AQUÍ)</span>
+                    <span class="text-[10px] text-slate-400">Pulsa las 7 teclas para oírlas</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                    <!-- Mano Izquierda (3 botones: Aire + 2 Bajos) -->
+                    <div class="bg-[#141726] p-3 rounded-lg border border-sky-500/40 text-center">
+                        <div class="text-[11px] font-bold text-sky-400 mb-1.5">1. Mano Izquierda (3 Botones)</div>
+                        <div class="flex flex-col items-center gap-1.5 my-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-600 border border-slate-300 text-[9px] font-bold text-white" title="Válvula silenciosa">💨 Aire (Sin sonido)</span>
+                            <div class="flex gap-2">
+                                <button onclick="playAccordionChord([130.81, 196.00], 0.55)" class="px-2.5 py-1 rounded-full bg-[#0099db] border-2 border-white text-[10px] font-bold text-white shadow hover:scale-105 transition">Bajo 1 (Do)</button>
+                                <button onclick="playAccordionChord([196.00, 246.94], 0.55)" class="px-2.5 py-1 rounded-full bg-[#38b6ff] border-2 border-white text-[10px] font-bold text-[#12101c] shadow hover:scale-105 transition">Bajo 2 (Sol)</button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-snug">
+                            El botón de arriba saca aire en silencio. Los dos de abajo acompañan con ritmo.
+                        </p>
+                    </div>
+
+                    <!-- Centro (Fuelle) -->
+                    <div class="bg-[#141726] p-3 rounded-lg border border-amber-500/40 text-center">
+                        <div class="text-[11px] font-bold text-amber-300 mb-1.5">2. El Fuelle (Pulmón)</div>
+                        <div class="flex items-center justify-center gap-1 my-2">
+                            <span class="text-xs text-amber-300">◀</span>
+                            <div class="flex gap-0.5">
+                                <span class="w-2 h-7 bg-slate-200 rounded-xs"></span>
+                                <span class="w-2 h-7 bg-slate-600 rounded-xs"></span>
+                                <span class="w-2 h-7 bg-slate-200 rounded-xs"></span>
+                                <span class="w-2 h-7 bg-slate-600 rounded-xs"></span>
+                                <span class="w-2 h-7 bg-slate-200 rounded-xs"></span>
+                            </div>
+                            <span class="text-xs text-amber-300">▶</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-snug">
+                            <strong>¡Nunca tires sin pulsar!</strong> Usa el botón de aire (💨) para abrir o cerrar rápido sin forzar el fuelle.
+                        </p>
+                    </div>
+
+                    <!-- Mano Derecha (Las 7 teclas numeradas del 1 al 7) -->
+                    <div class="bg-[#141726] p-3 rounded-lg border border-emerald-500/40 text-center">
+                        <div class="text-[11px] font-bold text-emerald-400 mb-1.5">3. Mano Derecha (7 Teclas)</div>
+                        <div class="flex justify-center gap-1 my-2">
+                            <button onclick="playAccordionChord([523.25], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>1</span><span class="text-[8px] text-slate-500">Do</span></button>
+                            <button onclick="playAccordionChord([587.33], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>2</span><span class="text-[8px] text-slate-500">Re</span></button>
+                            <button onclick="playAccordionChord([659.25], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>3</span><span class="text-[8px] text-slate-500">Mi</span></button>
+                            <button onclick="playAccordionChord([698.46], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>4</span><span class="text-[8px] text-slate-500">Fa</span></button>
+                            <button onclick="playAccordionChord([783.99], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>5</span><span class="text-[8px] text-slate-500">Sol</span></button>
+                            <button onclick="playAccordionChord([880.00], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>6</span><span class="text-[8px] text-slate-500">La</span></button>
+                            <button onclick="playAccordionChord([987.77], 0.45)" class="w-6 h-10 bg-white text-[#12101c] font-bold text-[9px] rounded-b border border-slate-400 hover:bg-amber-200 flex flex-col items-center justify-between py-0.5"><span>7</span><span class="text-[8px] text-slate-500">Si</span></button>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-snug">
+                            Pulgar detrás del borde de madera y dedos índice, corazón y anular sobre las teclas 1 a 7.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Reglas de Oro para Empezar sin Frustrarse -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4 text-xs">
+                <div class="pixel-box-inner p-3 flex items-start gap-2.5">
+                    <span class="text-lg">🌬️</span>
+                    <div>
+                        <div class="font-bold text-white">Regla #1: Abre en abanico</div>
+                        <p class="text-slate-300 text-[11px] mt-0.5">No tires en línea recta; abre el fuelle haciendo un abanico desde abajo dejando la parte superior casi junta.</p>
+                    </div>
+                </div>
+                <div class="pixel-box-inner p-3 flex items-start gap-2.5">
+                    <span class="text-lg">⏱️</span>
+                    <div>
+                        <div class="font-bold text-white">Regla #2: Pulsa antes de mover</div>
+                        <p class="text-slate-300 text-[11px] mt-0.5">Presiona primero la tecla (1–7) y justo después empieza a mover el fuelle para que la nota salga limpia.</p>
+                    </div>
+                </div>
+                <div class="pixel-box-inner p-3 flex items-start gap-2.5">
+                    <span class="text-lg">🎯</span>
+                    <div>
+                        <div class="font-bold text-white">Regla #3: Toca por números (1 al 7)</div>
+                        <p class="text-slate-300 text-[11px] mt-0.5">Tus 7 teclas corresponden exactamente a Do(1), Re(2), Mi(3), Fa(4), Sol(5), La(6) y Si(7). ¡Caben decenas de canciones!</p>
+                    </div>
+                </div>
+                <div class="pixel-box-inner p-3 flex items-start gap-2.5">
+                    <span class="text-lg">🔒</span>
+                    <div>
+                        <div class="font-bold text-white">Regla #4: Cierra los broches al acabar</div>
+                        <p class="text-slate-300 text-[11px] mt-0.5">Antes de dejarlo en la balda, vacía el aire con el botón superior (💨) y abrocha las correas para cuidar el fuelle.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Tutoriales Paso a Paso con Números de Tecla (1-7) y Canciones Completas -->
+            <div class="pixel-box-inner p-3.5">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="font-pixel text-[10px] text-[#feae34]">🎼 3 CANCIONES ADAPTADAS A TUS 7 TECLAS</span>
+                    <button onclick="stopTutorialSong()" class="text-[11px] text-rose-400 hover:text-rose-300 underline decoration-dotted">
+                        ⏹ Parar audio
+                    </button>
+                </div>
+                <div class="space-y-2.5 text-xs">
+                    <!-- Reto 1 -->
+                    <div class="bg-[#141726] p-2.5 rounded-lg border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex-1 min-w-[200px]">
+                            <div class="font-bold text-white">Nivel 1: Himno de la Alegría (Teclas 1 a 5)</div>
+                            <div class="text-[11px] text-sky-300 font-mono mt-0.5">3-3-4-5 | 5-4-3-2 | 1-1-2-3 | 3-2-2 • 3-3-4-5 | 5-4-3-2 | 1-1-2-3 | 2-1-1</div>
+                        </div>
+                        <button onclick="playTutorialSong(0)" class="pixel-btn bg-[#63c74d] text-[#12101c] font-bold text-[11px] px-3 py-1.5 rounded shrink-0">
+                            ▶ Oír completa
+                        </button>
+                    </div>
+                    <!-- Reto 2 -->
+                    <div class="bg-[#141726] p-2.5 rounded-lg border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex-1 min-w-[200px]">
+                            <div class="font-bold text-white">Nivel 2: Bella Ciao (Teclas 3, 6, 7 y 1)</div>
+                            <div class="text-[11px] text-amber-300 font-mono mt-0.5">3-6-7-1-6 | 3-6-7-1-6 | 3-6-7-1-7-6-1-7-6-3-3-3</div>
+                        </div>
+                        <button onclick="playTutorialSong(1)" class="pixel-btn bg-[#feae34] text-[#12101c] font-bold text-[11px] px-3 py-1.5 rounded shrink-0">
+                            ▶ Oír completa
+                        </button>
+                    </div>
+                    <!-- Reto 3 -->
+                    <div class="bg-[#141726] p-2.5 rounded-lg border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex-1 min-w-[200px]">
+                            <div class="font-bold text-white">Nivel 3: Estrellita / Campanita (Teclas 1 a 6)</div>
+                            <div class="text-[11px] text-emerald-300 font-mono mt-0.5">1-1-5-5-6-6-5 | 4-4-3-3-2-2-1 | 5-5-4-4-3-3-2 | 5-5-4-4-3-3-2</div>
+                        </div>
+                        <button onclick="playTutorialSong(2)" class="pixel-btn bg-[#0099db] text-white font-bold text-[11px] px-3 py-1.5 rounded shrink-0">
+                            ▶ Oír completa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -508,14 +688,14 @@
                 blocksRequired: 1,
                 icon: '💌',
                 title: 'Mensaje Secreto #1: ¡Arrancamos!',
-                description: 'Sabía que estrenarías esto rápido. Estoy muy orgullosa de lo mucho que te esfuerzas cada día. ¡A por todas!'
+                description: 'Sabía que estrenarías esto rápido. El perrito está súper contento de verte estudiar así, ¡y acuérdate de mandarme un caballito para celebrarlo! 🐴❤️'
             },
             {
                 id: 'r2',
                 blocksRequired: 2,
-                icon: '🍕',
-                title: 'Vale por tu cena o comida favorita',
-                description: 'Canjeable cualquier día de esta semana: tú eliges el menú (casero o pedido) y yo me encargo de todo.'
+                icon: '🚀',
+                title: '¡Lo has dado todo! Eres un crack',
+                description: 'Segundo bloque a la saca. Me encanta ver la constancia que le pones cuando te propones algo; sigue a este ritmo porque vas directo a por todas.'
             },
             {
                 id: 'r3',
@@ -529,27 +709,27 @@
                 blocksRequired: 5,
                 icon: '💆‍♂️',
                 title: 'Cupón: 15 min de masaje sin quejas',
-                description: 'Para descargar espalda y cuello después de tantas horas delante del ordenador y haciendo esquemas.'
+                description: 'Para descargar espalda y cuello después de tantas horas estudiando y pensando en mí.'
             },
             {
                 id: 'r5',
                 blocksRequired: 8,
                 icon: '🏎️',
-                title: 'Pole Position: Tarde de Peli + Algo Dulce',
-                description: 'Tú eliges la película, serie o carrera que quieras ver y yo pongo el plan dulce para acompañarlo.'
+                title: 'Pole Position: Tarde de Peli y Sofá',
+                description: 'Tú eliges la película, serie o carrera que quieras ver y yo pongo las mantitas, los mimos y toda la tarde libre para ti.'
             },
             {
                 id: 'r6',
                 blocksRequired: 12,
-                icon: '📓',
-                title: 'Maestro del Infinitebook',
+                icon: '📚',
+                title: 'Maestro del Estudio',
                 description: '¡12 bloques! Ya debes tener ese cuaderno lleno de esquemas pro. Tienes un deseo libre de plan de finde.'
             },
             {
                 id: 'r7',
                 blocksRequired: 16,
-                icon: '📟',
-                title: 'Especial Divoom & Chill',
+                icon: '🎶',
+                title: 'Especial Música & Chill',
                 description: 'Vale por una sesión de desconexión total sin pantallas de estudio: música, charla y lo que te apetezca.'
             },
             {
@@ -557,7 +737,7 @@
                 blocksRequired: 20,
                 icon: '🏆',
                 title: 'Campeón del Mundo de Focus',
-                description: '¡20 bloques completados! Has desbloqueado el trofeo máximo de la habitación y una cita sorpresa organizada por mí.'
+                description: 'Has desbloqueado el trofeo máximo de la habitación y ahora me debes un caballo. Es broma pero... de momento canjeable por una cita sorpresa organizada por mí (y ya iremos ahorrando para el establo 🐴✨).'
             }
         ];
 
@@ -594,10 +774,51 @@
         };
 
         /* ============================================================================
-         * 2. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO AUTOMÁTICO (LOCALSTORAGE)
+         * 2. ESTADO DE LA APLICACIÓN, MENSAJES EN SECUENCIA Y LOCALSTORAGE
          * ============================================================================
          */
         const STORAGE_KEY = 'focus_desk_gift_state_v1';
+
+        const PHASE_MESSAGES = {
+            startWork: [
+                '🔥 ¡Ánimo en tu estudio! A por todas, que tú puedes con esto y más ❤️',
+                '🚀 ¡Arrancamos! Mente enfocada y a disfrutar cada minuto de progreso.',
+                '✨ ¡Mucho ánimo! El perrito y yo estamos animándote desde aquí.',
+                '💪 ¡A darle caña! Paso a paso se consiguen los mejores resultados.'
+            ],
+            endWork: [
+                '🎉 ¡Lo has conseguido! Bloque completado como un auténtico campeón.',
+                '🏆 ¡Brutal! Otro bloque más al bolsillo, qué orgullo verte así.',
+                '⭐ ¡Objetivo cumplido! Has estado súper concentrado, ¡bien hecho!',
+                '🔥 ¡Imparable! Has terminado el tiempo de estudio de diez.'
+            ],
+            startBreak: [
+                '☕ ¡Hora de descansar! Estira las piernas, respira y desconecta un ratito.',
+                '🪗 ¡Descanso merecido! Toca unas notas o mira al caballito por la ventana.',
+                '🌿 ¡Pausa activa! Relaja la vista y recarga pilas sin mirar apuntes.',
+                '🐶 ¡Tiempo libre! El perrito dice que te has ganado unos minutos de relax.'
+            ],
+            endBreak: [
+                '⚡ ¡Ahora a tope con los estudios! Con las pilas cargadas al 100%.',
+                '🔥 ¡Se acabó la pausa! Volvemos a la carga con más fuerza todavía.',
+                '🚀 ¡Vamos allá! Nuevo bloque por delante, ¡a por ello!',
+                '💪 ¡Listos para seguir! A darlo todo en este nuevo tramo.'
+            ]
+        };
+
+        let messageSeqIndex = {
+            startWork: 0,
+            endWork: 0,
+            startBreak: 0,
+            endBreak: 0
+        };
+
+        function getNextSequenceMessage(category) {
+            const list = PHASE_MESSAGES[category] || ['¡A por todas!'];
+            const idx = messageSeqIndex[category] % list.length;
+            messageSeqIndex[category] = (idx + 1) % list.length;
+            return list[idx];
+        }
 
         let appState = {
             completedBlocks: 0,
@@ -606,6 +827,7 @@
             soundEnabled: true,
             timeMode: 'auto', // 'auto', 'day', 'sunset', 'night'
             divoomScreen: 0,  // 0: F1, 1: Bolsa verde, 2: Corazón, 3: MotoGP, 4: Música
+            alarmMelody: 4,   // Melodía de acordeón elegida para la alarma
             customWork: 35,
             customBreak: 7,
             // Registro automático de telemetría (sin entrada manual)
@@ -622,9 +844,12 @@
             workSeconds: 25 * 60,
             breakSeconds: 5 * 60,
             remainingSeconds: 25 * 60,
+            endTimestamp: null, // Marca de tiempo exacta (ms) para precisión en segundo plano
             isRunning: false,
             intervalId: null,
-            isDemoRun: false
+            isDemoRun: false,
+            alarmLoopId: null,
+            isAlarmRinging: false
         };
 
         // Variables de animación del escenario Pixel Art
@@ -638,36 +863,39 @@
 
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
                     appState = {
                         ...appState,
                         ...parsed,
                         dailyMinutes: parsed.dailyMinutes || {},
                         modeCounts: { pomodoro: 0, deep: 0, free: 0, ...(parsed.modeCounts || {}) },
-                        sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : []
+                        sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : [],
+                        bestStreak: parsed.bestStreak || 0
                     };
                 }
             } catch (e) {
-                console.warn('No se pudo leer localStorage:', e);
+                console.warn('No se pudo cargar localStorage:', e);
             }
-            document.getElementById('customWorkMins').value = appState.customWork;
-            document.getElementById('customBreakMins').value = appState.customBreak;
             updateSoundUI();
             updateThemeUI();
+            document.getElementById('customWorkMins').value = appState.customWork || 35;
+            document.getElementById('customBreakMins').value = appState.customBreak || 7;
+            const melodySel = document.getElementById('alarmMelodySelect');
+            if (melodySel) melodySel.value = String(appState.alarmMelody ?? 4);
         }
 
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
-                console.warn('No se pudo guardar en localStorage:', e);
+                console.warn('No se pudo guardar localStorage:', e);
             }
         }
 
         /* ============================================================================
-         * 3. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - CERO ARCHIVOS EXTERNOS)
+         * 3. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
          * ============================================================================
          */
         let audioCtx = null;
@@ -685,6 +913,18 @@
             return audioCtx;
         }
 
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (appState.soundEnabled) playClickSound();
+        }
+
+        function updateSoundUI() {
+            const icon = document.getElementById('soundIcon');
+            icon.textContent = appState.soundEnabled ? '🔊' : '🔇';
+        }
+
         function playClickSound() {
             if (!appState.soundEnabled) return;
             const ctx = getAudioContext();
@@ -694,143 +934,293 @@
             const gain = ctx.createGain();
             osc.type = 'square';
             osc.frequency.setValueAtTime(520, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.045);
+            osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.05);
 
             gain.gain.setValueAtTime(0.06, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
 
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start();
-            osc.stop(ctx.currentTime + 0.055);
+            osc.stop(ctx.currentTime + 0.06);
         }
 
-        // Acorde cálido estilo lengüetas de acordeón
+        // Acorde cálido estilo acordeón al hacer clic en el acordeón azul
         function playAccordionChord(freqs = [261.63, 329.63, 392.00], duration = 0.65) {
             if (!appState.soundEnabled) return;
             const ctx = getAudioContext();
             if (!ctx) return;
 
-            const now = ctx.currentTime;
-            freqs.forEach((freq) => {
-                const osc1 = ctx.createOscillator();
-                const osc2 = ctx.createOscillator();
-                const filter = ctx.createBiquadFilter();
+            freqs.forEach((f, idx) => {
+                const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(f + (idx * 0.8), ctx.currentTime);
 
-                osc1.type = 'sawtooth';
-                osc2.type = 'triangle';
-                osc1.frequency.setValueAtTime(freq, now);
-                osc2.frequency.setValueAtTime(freq * 1.004, now); // Ligero vibrato tipo musette
+                gain.gain.setValueAtTime(0.001, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
 
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(1400, now);
-
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.05, now + 0.06);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                osc1.connect(filter);
-                osc2.connect(filter);
-                filter.connect(gain);
+                osc.connect(gain);
                 gain.connect(ctx.destination);
-
-                osc1.start(now);
-                osc2.start(now);
-                osc1.stop(now + duration + 0.02);
-                osc2.stop(now + duration + 0.02);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
             });
         }
 
-        function playCelebrationFanfare() {
+        // Melodías reales de acordeón (con vibrato de lengüeta)
+        const ACCORDION_MELODIES = [
+            // 0. Vals francés alegre
+            [
+                { f: 392.00, t: 0.00, d: 0.22 },
+                { f: 523.25, t: 0.22, d: 0.22 },
+                { f: 493.88, t: 0.44, d: 0.22 },
+                { f: 523.25, t: 0.66, d: 0.22 },
+                { f: 587.33, t: 0.88, d: 0.35 },
+                { f: 523.25, t: 1.25, d: 0.55 }
+            ],
+            // 1. Melodía tipo Amélie / París
+            [
+                { f: 659.25, t: 0.00, d: 0.24 },
+                { f: 587.33, t: 0.24, d: 0.24 },
+                { f: 523.25, t: 0.48, d: 0.24 },
+                { f: 493.88, t: 0.72, d: 0.36 },
+                { f: 440.00, t: 1.08, d: 0.60 }
+            ],
+            // 2. Tarantella / Folk festiva
+            [
+                { f: 440.00, t: 0.00, d: 0.16 },
+                { f: 523.25, t: 0.16, d: 0.16 },
+                { f: 659.25, t: 0.32, d: 0.16 },
+                { f: 587.33, t: 0.48, d: 0.16 },
+                { f: 659.25, t: 0.64, d: 0.20 },
+                { f: 880.00, t: 0.86, d: 0.55 }
+            ],
+            // 3. Paseo mediterráneo suave
+            [
+                { f: 349.23, t: 0.00, d: 0.22 },
+                { f: 440.00, t: 0.22, d: 0.22 },
+                { f: 523.25, t: 0.44, d: 0.22 },
+                { f: 587.33, t: 0.66, d: 0.28 },
+                { f: 659.25, t: 0.96, d: 0.55 }
+            ],
+            // 4. Fanfarria triunfal de acordeón
+            [
+                { f: 523.25, t: 0.00, d: 0.18 },
+                { f: 659.25, t: 0.18, d: 0.18 },
+                { f: 783.99, t: 0.36, d: 0.18 },
+                { f: 659.25, t: 0.54, d: 0.16 },
+                { f: 783.99, t: 0.70, d: 0.20 },
+                { f: 1046.50, t: 0.92, d: 0.65 }
+            ]
+        ];
+        let lastAccordionMelodyIdx = -1;
+
+        function playAccordionMelody(melodyIndex = null) {
             if (!appState.soundEnabled) return;
-            playAccordionChord([261.63, 329.63, 392.00], 0.35);
-            setTimeout(() => playAccordionChord([349.23, 440.00, 523.25], 0.45), 220);
-            setTimeout(() => playAccordionChord([392.00, 493.88, 587.33, 783.99], 0.9), 460);
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            let idx = melodyIndex;
+            if (idx === null) {
+                do {
+                    idx = Math.floor(Math.random() * 4);
+                } while (idx === lastAccordionMelodyIdx && ACCORDION_MELODIES.length > 1);
+                lastAccordionMelodyIdx = idx;
+            }
+
+            const melody = ACCORDION_MELODIES[idx] || ACCORDION_MELODIES[0];
+            melody.forEach(note => {
+                const start = ctx.currentTime + note.t;
+                [-1.6, 1.6].forEach(detune => {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(note.f + detune, start);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1450, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.038, start + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, start + note.d);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(start);
+                    osc.stop(start + note.d + 0.02);
+                });
+            });
         }
 
-        // Ladrido doble suave sintetizado para el perrito pixel art
+        // Ladrido agudo y más orgánico ("¡Guau-guau!") usando ruido filtrado + golpe vocal
         function playDogBark() {
             if (!appState.soundEnabled) return;
             const ctx = getAudioContext();
             if (!ctx) return;
 
-            const now = ctx.currentTime;
-            [0, 0.16].forEach((offset, idx) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                const filter = ctx.createBiquadFilter();
+            // Crear un pequeño buffer de ruido para el ataque gutural del ladrido
+            const bufferSize = Math.floor(ctx.sampleRate * 0.14);
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+            }
 
-                osc.type = 'triangle';
-                const baseFreq = idx === 0 ? 330 : 390;
-                osc.frequency.setValueAtTime(baseFreq, now + offset);
-                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + offset + 0.04);
-                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, now + offset + 0.12);
+            [0, 0.23].forEach((offset, idx) => {
+                const start = ctx.currentTime + offset;
+                const dur = idx === 0 ? 0.11 : 0.13;
+                const baseFreq = idx === 0 ? 310 : 345; // Más agudo y vivaz
 
-                filter.type = 'bandpass';
-                filter.frequency.setValueAtTime(750, now + offset);
+                // Cuerdas vocales (sawtooth filtrada por formantes de boca de perro)
+                const vocal = ctx.createOscillator();
+                vocal.type = 'sawtooth';
+                vocal.frequency.setValueAtTime(baseFreq * 0.82, start);
+                vocal.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, start + 0.032);
+                vocal.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, start + dur);
 
-                gain.gain.setValueAtTime(0.001, now + offset);
-                gain.gain.linearRampToValueAtTime(0.14, now + offset + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+                // Formante garganta/hocico (bandpass resonante)
+                const formant = ctx.createBiquadFilter();
+                formant.type = 'bandpass';
+                formant.Q.setValueAtTime(3.2, start);
+                formant.frequency.setValueAtTime(680, start);
+                formant.frequency.exponentialRampToValueAtTime(1450, start + 0.035);
+                formant.frequency.exponentialRampToValueAtTime(620, start + dur);
 
-                osc.connect(filter);
-                filter.connect(gain);
-                gain.connect(ctx.destination);
+                // Componente de aire/gruñido inicial
+                const noise = ctx.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const noiseFilter = ctx.createBiquadFilter();
+                noiseFilter.type = 'bandpass';
+                noiseFilter.frequency.setValueAtTime(1100, start);
+                noiseFilter.Q.setValueAtTime(1.8, start);
 
-                osc.start(now + offset);
-                osc.stop(now + offset + 0.14);
+                const vocalGain = ctx.createGain();
+                vocalGain.gain.setValueAtTime(0.001, start);
+                vocalGain.gain.linearRampToValueAtTime(0.36, start + 0.018);
+                vocalGain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.18, start);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.85);
+
+                vocal.connect(formant);
+                formant.connect(vocalGain);
+                vocalGain.connect(ctx.destination);
+
+                noise.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+
+                vocal.start(start);
+                vocal.stop(start + dur + 0.01);
+                noise.start(start);
+                noise.stop(start + dur + 0.01);
             });
         }
 
-        function toggleSound() {
-            appState.soundEnabled = !appState.soundEnabled;
+        function changeAlarmMelody() {
+            const sel = document.getElementById('alarmMelodySelect');
+            const val = parseInt(sel.value, 10);
+            appState.alarmMelody = isNaN(val) ? 4 : val;
             saveState();
-            updateSoundUI();
-            if (appState.soundEnabled) playClickSound();
+            playAccordionMelody(appState.alarmMelody);
         }
 
-        function updateSoundUI() {
-            document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
+        function startAlarmLoop(melodyIdx) {
+            stopAlarmLoop();
+            timerState.isAlarmRinging = true;
+            const chosen = melodyIdx !== undefined ? melodyIdx : (appState.alarmMelody ?? 4);
+            playAccordionMelody(chosen);
+            timerState.alarmLoopId = setInterval(() => {
+                if (timerState.isAlarmRinging) {
+                    playAccordionMelody(chosen);
+                }
+            }, 2400);
+        }
+
+        function stopAlarmLoop() {
+            timerState.isAlarmRinging = false;
+            if (timerState.alarmLoopId) {
+                clearInterval(timerState.alarmLoopId);
+                timerState.alarmLoopId = null;
+            }
+            const banner = document.getElementById('alarmStopBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function stopAlarmAndContinue() {
+            playClickSound();
+            stopAlarmLoop();
+            if (timerState.phase === 'break') {
+                const msg = getNextSequenceMessage('startBreak');
+                showSceneBubble(msg);
+                showToast(msg);
+            } else {
+                const msg = getNextSequenceMessage('endBreak');
+                showSceneBubble(msg);
+                showToast(msg);
+            }
+        }
+
+        function requestSystemNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                try {
+                    Notification.requestPermission();
+                } catch (e) {
+                    console.warn('No se pudo solicitar permiso de notificaciones:', e);
+                }
+            }
+        }
+
+        function sendSystemNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body });
+                } catch (e) {
+                    console.warn('Error lanzando notificación:', e);
+                }
+            }
         }
 
         /* ============================================================================
-         * 4. LÓGICA DEL TEMPORIZADOR (POMODORO 25/5, PROFUNDO 50/10 Y MODO LIBRE)
+         * 4. LÓGICA DEL TEMPORIZADOR (3 MODOS RÁPIDOS DE UN CLIC + SEGUNDO PLANO)
          * ============================================================================
          */
-        function selectPreset(preset) {
+        function selectPreset(mode) {
             playClickSound();
+            stopAlarmLoop();
             pauseTimer();
-            timerState.preset = preset;
+            timerState.preset = mode;
             timerState.phase = 'work';
             timerState.isDemoRun = false;
+            timerState.endTimestamp = null;
 
-            // Actualizar estilos de botones
-            ['pomodoro', 'deep', 'free'].forEach(p => {
-                const btn = document.getElementById(`modeBtn-${p}`);
-                if (p === preset) {
-                    btn.classList.add('pixel-btn-active');
-                } else {
-                    btn.classList.remove('pixel-btn-active');
+            ['pomodoro', 'deep', 'free'].forEach(m => {
+                const btn = document.getElementById(`modeBtn-${m}`);
+                if (btn) {
+                    if (m === mode) btn.classList.add('pixel-btn-active');
+                    else btn.classList.remove('pixel-btn-active');
                 }
             });
 
-            const freeBox = document.getElementById('freeModeControls');
-            if (preset === 'pomodoro') {
-                freeBox.classList.add('hidden');
+            const freePanel = document.getElementById('freeModeControls');
+            if (mode === 'pomodoro') {
+                freePanel.classList.add('hidden');
                 timerState.workSeconds = 25 * 60;
                 timerState.breakSeconds = 5 * 60;
-            } else if (preset === 'deep') {
-                freeBox.classList.add('hidden');
+            } else if (mode === 'deep') {
+                freePanel.classList.add('hidden');
                 timerState.workSeconds = 50 * 60;
                 timerState.breakSeconds = 10 * 60;
             } else {
-                freeBox.classList.remove('hidden');
-                const w = Math.max(1, Math.min(180, parseInt(document.getElementById('customWorkMins').value) || 35));
-                const b = Math.max(0, Math.min(60, parseInt(document.getElementById('customBreakMins').value) || 7));
-                appState.customWork = w;
-                appState.customBreak = b;
-                saveState();
+                freePanel.classList.remove('hidden');
+                const w = Math.max(1, parseInt(document.getElementById('customWorkMins').value) || 35);
+                const b = Math.max(0, parseInt(document.getElementById('customBreakMins').value) || 5);
                 timerState.workSeconds = w * 60;
                 timerState.breakSeconds = b * 60;
             }
@@ -840,8 +1230,21 @@
         }
 
         function applyCustomMinutes() {
-            if (timerState.preset === 'free') {
-                selectPreset('free');
+            const w = Math.min(180, Math.max(1, parseInt(document.getElementById('customWorkMins').value) || 35));
+            const b = Math.min(60, Math.max(0, parseInt(document.getElementById('customBreakMins').value) || 5));
+            document.getElementById('customWorkMins').value = w;
+            document.getElementById('customBreakMins').value = b;
+
+            appState.customWork = w;
+            appState.customBreak = b;
+            saveState();
+
+            if (timerState.preset === 'free' && !timerState.isRunning) {
+                timerState.phase = 'work';
+                timerState.workSeconds = w * 60;
+                timerState.breakSeconds = b * 60;
+                timerState.remainingSeconds = timerState.workSeconds;
+                updateTimerUI();
             }
         }
 
@@ -856,22 +1259,47 @@
 
         function startTimer() {
             if (timerState.isRunning) return;
-            getAudioContext(); // Desbloquea audio en navegador tras interacción del usuario
+            stopAlarmLoop();
+            getAudioContext();
+            requestSystemNotificationPermission();
+
+            const seqMsg = timerState.phase === 'work'
+                ? getNextSequenceMessage('startWork')
+                : getNextSequenceMessage('startBreak');
+            showSceneBubble(seqMsg);
+            showToast(seqMsg);
+
             timerState.isRunning = true;
+            timerState.endTimestamp = Date.now() + (timerState.remainingSeconds * 1000);
             updateTimerUI();
 
             timerState.intervalId = setInterval(() => {
-                if (timerState.remainingSeconds > 0) {
-                    timerState.remainingSeconds -= 1;
-                    updateTimerUI();
-                } else {
-                    handlePhaseComplete();
-                }
-            }, 1000);
+                syncTimerWithClock();
+            }, 250);
+        }
+
+        function syncTimerWithClock() {
+            if (!timerState.isRunning || !timerState.endTimestamp) return;
+            const msLeft = timerState.endTimestamp - Date.now();
+            const secsLeft = Math.max(0, Math.ceil(msLeft / 1000));
+
+            if (secsLeft !== timerState.remainingSeconds) {
+                timerState.remainingSeconds = secsLeft;
+                updateTimerUI();
+            }
+
+            if (msLeft <= 0) {
+                handlePhaseComplete();
+            }
         }
 
         function pauseTimer() {
+            if (timerState.isRunning && timerState.endTimestamp) {
+                const msLeft = Math.max(0, timerState.endTimestamp - Date.now());
+                timerState.remainingSeconds = Math.ceil(msLeft / 1000);
+            }
             timerState.isRunning = false;
+            timerState.endTimestamp = null;
             if (timerState.intervalId) {
                 clearInterval(timerState.intervalId);
                 timerState.intervalId = null;
@@ -879,23 +1307,31 @@
             updateTimerUI();
         }
 
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && timerState.isRunning) {
+                syncTimerWithClock();
+            }
+        });
+
         function resetTimer() {
             playClickSound();
+            stopAlarmLoop();
             pauseTimer();
             timerState.phase = 'work';
             timerState.isDemoRun = false;
+            timerState.endTimestamp = null;
             timerState.remainingSeconds = timerState.workSeconds;
             updateTimerUI();
         }
 
-        // Modo demo de 5 segundos para probar la celebración y recompensas al instante
         function runQuickDemo() {
             playClickSound();
+            stopAlarmLoop();
             pauseTimer();
             timerState.phase = 'work';
             timerState.isDemoRun = true;
             timerState.remainingSeconds = 5;
-            showToast('⚡ Modo Demo: completando bloque en 5 segundos...');
+            updateTimerUI();
             startTimer();
         }
 
@@ -903,7 +1339,6 @@
             pauseTimer();
 
             if (timerState.phase === 'work') {
-                // ¡Bloque de estudio completado!
                 const minutesEarned = timerState.isDemoRun 
                     ? 25 
                     : Math.max(1, Math.round(timerState.workSeconds / 60));
@@ -911,7 +1346,6 @@
                 appState.completedBlocks += 1;
                 appState.totalMinutes += minutesEarned;
 
-                // Registrar telemetría automática del día, modo e historial
                 const now = new Date();
                 const todayKey = getLocalDateKey(now);
                 appState.dailyMinutes[todayKey] = (appState.dailyMinutes[todayKey] || 0) + minutesEarned;
@@ -931,7 +1365,6 @@
                     appState.sessionHistory.length = 25;
                 }
 
-                // Actualizar récord de racha
                 const streaks = calculateStreaks();
                 if (streaks.best > (appState.bestStreak || 0)) {
                     appState.bestStreak = streaks.best;
@@ -939,13 +1372,25 @@
 
                 timerState.isDemoRun = false;
 
-                // Celebración visual y sonora
-                playCelebrationFanfare();
-                petCelebrateTimer = 240; // ~4 segundos de animación alegre
+                const endWorkMsg = getNextSequenceMessage('endWork');
+                startAlarmLoop(appState.alarmMelody ?? 4);
+                showSceneBubble(endWorkMsg);
+
+                const banner = document.getElementById('alarmStopBanner');
+                const bannerMsg = document.getElementById('alarmBannerMsg');
+                if (banner && bannerMsg) {
+                    bannerMsg.textContent = endWorkMsg;
+                    banner.classList.remove('hidden');
+                }
+
+                sendSystemNotification(
+                    `🎉 ¡Bloque #${appState.completedBlocks} completado!`,
+                    endWorkMsg
+                );
+                petCelebrateTimer = 240;
                 accordionBounceTimer = 240;
                 spawnConfettiParticles(45);
 
-                // Comprobar si desbloquea alguna recompensa nueva
                 let newlyUnlocked = null;
                 REWARDS_CONFIG.forEach(r => {
                     if (appState.completedBlocks >= r.blocksRequired && !appState.unlockedRewards.includes(r.id)) {
@@ -956,9 +1401,8 @@
 
                 saveState();
                 renderProgressAndRewards();
-                openCelebrationModal(newlyUnlocked);
+                openCelebrationModal(newlyUnlocked, endWorkMsg);
 
-                // Preparar fase de descanso si tiene minutos de pausa configurados
                 if (timerState.breakSeconds > 0) {
                     timerState.phase = 'break';
                     timerState.remainingSeconds = timerState.breakSeconds;
@@ -968,12 +1412,25 @@
                 }
                 updateTimerUI();
             } else {
-                // Fin del descanso -> vuelta al estudio
-                playAccordionChord([392.00, 493.88, 587.33], 0.5);
+                const endBreakMsg = getNextSequenceMessage('endBreak');
+                startAlarmLoop(appState.alarmMelody ?? 4);
+                showSceneBubble(endBreakMsg);
+
+                const banner = document.getElementById('alarmStopBanner');
+                const bannerMsg = document.getElementById('alarmBannerMsg');
+                if (banner && bannerMsg) {
+                    bannerMsg.textContent = endBreakMsg;
+                    banner.classList.remove('hidden');
+                }
+
+                sendSystemNotification(
+                    '🔔 ¡Descanso terminado!',
+                    endBreakMsg
+                );
                 timerState.phase = 'work';
                 timerState.remainingSeconds = timerState.workSeconds;
                 updateTimerUI();
-                showToast('🔔 ¡Descanso terminado! Listo para el siguiente bloque.');
+                showToast(endBreakMsg);
             }
         }
 
@@ -983,14 +1440,8 @@
             const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
             document.getElementById('timerDisplay').textContent = formatted;
+            document.title = `${formatted} • Focus Desk OS`;
 
-            // Actualizar título de la pestaña del navegador para verlo de reojo
-            const phasePrefix = timerState.phase === 'work' ? '🔥' : '☕';
-            document.title = timerState.isRunning 
-                ? `${phasePrefix} ${formatted} — Focus Desk OS`
-                : 'Focus Desk OS ✦ Tu Rincón de Estudio';
-
-            // Badge de fase y consejo dinámico
             const badge = document.getElementById('phaseBadge');
             const subtext = document.getElementById('timerSubtext');
             const tipText = document.getElementById('companionTipText');
@@ -998,18 +1449,17 @@
             if (timerState.phase === 'work') {
                 badge.textContent = '🔥 MODO ENFOQUE';
                 badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#e43b44] text-white border-2 border-[#12101c]';
-                subtext.textContent = timerState.isRunning 
-                    ? 'Concentración activa • Tu progreso se guarda solo'
-                    : 'Elige duración y dale a Iniciar';
-                tipText.innerHTML = '<strong>En marcha:</strong> Usa tu <strong>Infinitebook A4</strong> para esquemas y pon lo-fi en tu <strong>Divoom Timebox EVO</strong>.';
+                subtext.textContent = timerState.isDemoRun
+                    ? 'Modo Demo rápida (5s) • Prueba de desbloqueo'
+                    : 'Bloque de estudio • +1 paso hacia el siguiente cofre';
+                tipText.innerHTML = '<strong>Combo listo:</strong> Pon música lo-fi o ruido blanco en tu <strong>Divoom Timebox EVO</strong>, abre tu <strong>Infinitebook A4</strong> y dale a Iniciar.';
             } else {
-                badge.textContent = '☕ DESCANSO ACTIVO';
-                badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#63c74d] text-[#12101c] border-2 border-[#12101c]';
-                subtext.textContent = 'Pausa merecida • Desconecta la mente';
-                tipText.innerHTML = '<strong>¡Hora de desconectar!</strong> Coge tu <strong>acordeón azul</strong> unos minutos o cambia la animación de tu <strong>Divoom</strong>.';
+                badge.textContent = '☕ DESCANSO';
+                badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#0099db] text-white border-2 border-[#12101c]';
+                subtext.textContent = 'Pausa activa • Desconecta la vista unos minutos';
+                tipText.innerHTML = '<strong>¡Descanso merecido!</strong> Toca una melodía en tu <strong>acordeón azul</strong> o cambia la animación de tu <strong>Divoom</strong>.';
             }
 
-            // Botón Start / Pause
             const startBtn = document.getElementById('startPauseBtn');
             const startIcon = document.getElementById('startPauseIcon');
             const startText = document.getElementById('startPauseText');
@@ -1127,13 +1577,13 @@
          * 6. MODALES, INTERACCIONES CON OBJETOS Y UTILIDADES
          * ============================================================================
          */
-        function openCelebrationModal(newlyUnlockedReward) {
+        function openCelebrationModal(newlyUnlockedReward, customHeadline) {
             const modal = document.getElementById('celebrationModal');
             const rewardCard = document.getElementById('modalRewardCard');
             const suggestionEl = document.getElementById('modalBreakSuggestion');
 
             document.getElementById('modalTitle').textContent = `¡BLOQUE #${appState.completedBlocks} COMPLETADO!`;
-            document.getElementById('modalBody').textContent = `Llevas ${appState.totalMinutes} minutos acumulados de concentración pura. ¡Sigue así!`;
+            document.getElementById('modalBody').textContent = customHeadline || `¡Lo has conseguido! Llevas ${appState.totalMinutes} minutos acumulados de concentración pura.`;
 
             if (newlyUnlockedReward) {
                 rewardCard.classList.remove('hidden');
@@ -1153,7 +1603,11 @@
 
         function closeCelebrationModal() {
             playClickSound();
+            stopAlarmLoop();
             document.getElementById('celebrationModal').classList.add('hidden');
+            const breakMsg = getNextSequenceMessage('startBreak');
+            showSceneBubble(breakMsg);
+            showToast(breakMsg);
         }
 
         // Interacción al hacer clic en los objetos del Canvas o botones inferiores
@@ -1175,16 +1629,9 @@
                 showSceneBubble(mode.msg);
                 spawnParticlesAt(375, 92, '✨', 6);
             } else if (objName === 'accordion') {
-                accordionBounceTimer = 90;
-                const chords = [
-                    [261.63, 329.63, 392.00], // Do Mayor
-                    [293.66, 349.23, 440.00], // Re menor
-                    [349.23, 440.00, 523.25], // Fa Mayor
-                    [392.00, 493.88, 587.33]  // Sol Mayor
-                ];
-                const randomChord = chords[Math.floor(Math.random() * chords.length)];
-                playAccordionChord(randomChord, 0.75);
-                showSceneBubble('🪗 ¡Suena ese acordeón azul! Perfecto para despejar la mente en los descansos.');
+                accordionBounceTimer = 110;
+                playAccordionMelody();
+                showSceneBubble('🪗 ¡Suena una melodía nueva en tu acordeón azul! Perfecto para despejar la mente.');
                 spawnParticlesAt(95, 95, '🎵', 7);
             } else if (objName === 'infinitebook') {
                 playClickSound();
@@ -1359,6 +1806,95 @@
         function closeStatsModal() {
             playClickSound();
             document.getElementById('statsModal').classList.add('hidden');
+        }
+
+        function openAccordionModal() {
+            playClickSound();
+            document.getElementById('accordionModal').classList.remove('hidden');
+        }
+
+        function closeAccordionModal() {
+            playClickSound();
+            stopTutorialSong();
+            document.getElementById('accordionModal').classList.add('hidden');
+        }
+
+        let activeTutorialNodes = [];
+
+        function stopTutorialSong() {
+            activeTutorialNodes.forEach(node => {
+                try { node.stop(); } catch (e) {}
+            });
+            activeTutorialNodes = [];
+        }
+
+        function playTutorialSong(songIndex) {
+            if (!appState.soundEnabled) return;
+            const ctx = getAudioContext();
+            if (!ctx) return;
+
+            stopTutorialSong();
+
+            // Notas exactas en las 7 teclas del acordeón Eastar (Do5=523.25 a Si5=987.77)
+            const C = 523.25, D = 587.33, E = 659.25, F = 698.46, G = 783.99, A = 880.00, B = 987.77;
+
+            const songs = [
+                // 0: Himno de la Alegría completo (dos frases completas ~9 segundos)
+                [
+                    { f: E, t: 0.00, d: 0.34 }, { f: E, t: 0.36, d: 0.34 }, { f: F, t: 0.72, d: 0.34 }, { f: G, t: 1.08, d: 0.34 },
+                    { f: G, t: 1.44, d: 0.34 }, { f: F, t: 1.80, d: 0.34 }, { f: E, t: 2.16, d: 0.34 }, { f: D, t: 2.52, d: 0.34 },
+                    { f: C, t: 2.88, d: 0.34 }, { f: C, t: 3.24, d: 0.34 }, { f: D, t: 3.60, d: 0.34 }, { f: E, t: 3.96, d: 0.34 },
+                    { f: E, t: 4.32, d: 0.50 }, { f: D, t: 4.86, d: 0.22 }, { f: D, t: 5.10, d: 0.65 },
+                    // Segunda frase conclusiva
+                    { f: E, t: 5.90, d: 0.34 }, { f: E, t: 6.26, d: 0.34 }, { f: F, t: 6.62, d: 0.34 }, { f: G, t: 6.98, d: 0.34 },
+                    { f: G, t: 7.34, d: 0.34 }, { f: F, t: 7.70, d: 0.34 }, { f: E, t: 8.06, d: 0.34 }, { f: D, t: 8.42, d: 0.34 },
+                    { f: C, t: 8.78, d: 0.34 }, { f: C, t: 9.14, d: 0.34 }, { f: D, t: 9.50, d: 0.34 }, { f: E, t: 9.86, d: 0.34 },
+                    { f: D, t: 10.22, d: 0.50 }, { f: C, t: 10.76, d: 0.22 }, { f: C, t: 11.00, d: 0.75 }
+                ],
+                // 1: Bella Ciao completa (melodía entera con remate ~8.5 segundos)
+                [
+                    { f: E, t: 0.00, d: 0.24 }, { f: A, t: 0.26, d: 0.24 }, { f: B, t: 0.52, d: 0.24 }, { f: C * 2, t: 0.78, d: 0.30 }, { f: A, t: 1.12, d: 0.65 },
+                    { f: E, t: 1.95, d: 0.24 }, { f: A, t: 2.21, d: 0.24 }, { f: B, t: 2.47, d: 0.24 }, { f: C * 2, t: 2.73, d: 0.30 }, { f: A, t: 3.07, d: 0.65 },
+                    { f: E, t: 3.90, d: 0.24 }, { f: A, t: 4.16, d: 0.24 }, { f: B, t: 4.42, d: 0.24 }, { f: C * 2, t: 4.68, d: 0.42 },
+                    { f: B, t: 5.14, d: 0.24 }, { f: A, t: 5.40, d: 0.24 }, { f: C * 2, t: 5.66, d: 0.42 },
+                    { f: B, t: 6.12, d: 0.24 }, { f: A, t: 6.38, d: 0.24 }, { f: E * 2, t: 6.66, d: 0.42 },
+                    { f: E * 2, t: 7.12, d: 0.42 }, { f: E * 2, t: 7.58, d: 0.75 }
+                ],
+                // 2: Estrellita / Campanita completa (~10 segundos)
+                [
+                    { f: C, t: 0.00, d: 0.36 }, { f: C, t: 0.40, d: 0.36 }, { f: G, t: 0.80, d: 0.36 }, { f: G, t: 1.20, d: 0.36 },
+                    { f: A, t: 1.60, d: 0.36 }, { f: A, t: 2.00, d: 0.36 }, { f: G, t: 2.40, d: 0.72 },
+                    { f: F, t: 3.25, d: 0.36 }, { f: F, t: 3.65, d: 0.36 }, { f: E, t: 4.05, d: 0.36 }, { f: E, t: 4.45, d: 0.36 },
+                    { f: D, t: 4.85, d: 0.36 }, { f: D, t: 5.25, d: 0.36 }, { f: C, t: 5.65, d: 0.72 },
+                    { f: G, t: 6.50, d: 0.34 }, { f: G, t: 6.88, d: 0.34 }, { f: F, t: 7.26, d: 0.34 }, { f: F, t: 7.64, d: 0.34 },
+                    { f: E, t: 8.02, d: 0.34 }, { f: E, t: 8.40, d: 0.34 }, { f: D, t: 8.78, d: 0.65 },
+                    { f: C, t: 9.55, d: 0.36 }, { f: C, t: 9.95, d: 0.36 }, { f: G, t: 10.35, d: 0.36 }, { f: G, t: 10.75, d: 0.36 },
+                    { f: A, t: 11.15, d: 0.36 }, { f: A, t: 11.55, d: 0.36 }, { f: G, t: 11.95, d: 0.80 }
+                ]
+            ];
+
+            const notes = songs[songIndex] || songs[0];
+            notes.forEach(note => {
+                const start = ctx.currentTime + note.t;
+                [-1.5, 1.5].forEach(detune => {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(note.f + detune, start);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1450, start);
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.04, start + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, start + note.d);
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + note.d + 0.02);
+                    activeTutorialNodes.push(osc);
+                });
+            });
         }
 
         function renderStatsDashboard() {
@@ -1550,6 +2086,12 @@
             else if (cx >= 45 && cx <= 130 && cy >= 215 && cy <= 275) {
                 interactObject('pet');
             }
+            // Zona Ventana con caballito pastando
+            else if (cx >= 165 && cx <= 315 && cy >= 34 && cy <= 146) {
+                playClickSound();
+                showSceneBubble('🐴 El caballito está pastando tranquilo fuera mientras tú avanzas con tus bloques.');
+                spawnParticlesAt(210, 115, '🌿', 5);
+            }
         });
 
         function drawRoomScene() {
@@ -1560,39 +2102,42 @@
             const tod = getEffectiveTimeOfDay();
             const blocks = appState.completedBlocks;
 
-            // 1. PARED DE FONDO Y SUELO DE MADERA
-            const wallColor = tod === 'night' ? '#1c192e' : (tod === 'sunset' ? '#2c2238' : '#2a314d');
-            const wallTrim = tod === 'night' ? '#131020' : '#1e2338';
-            pxRect(0, 0, 480, 235, wallColor);
-            pxRect(0, 235, 480, 75, '#3e2731'); // Suelo cálido
-            pxRect(0, 232, 480, 4, wallTrim);   // Rodapié
+            // 1. PARED Y SUELO DE LA HABITACIÓN
+            pxRect(0, 0, 480, 248, tod === 'night' ? '#1c182c' : '#2b2540');
+            // Zócalo y suelo de madera cálida
+            pxRect(0, 245, 480, 6, '#12101c');
+            pxRect(0, 251, 480, 59, tod === 'night' ? '#2c1d16' : '#4a3222');
+            for (let x = 0; x < 480; x += 48) {
+                pxRect(x, 251, 2, 59, '#1e140e');
+            }
 
-            // 2. VENTANA CENTRAL CON CIELO DINÁMICO (DÍA / ATARDECER / NOCHE)
+            // 2. VENTANA CENTRAL CON CIELO DINÁMICO (DÍA / ATARDECER / NOCHE) + RECORTE ESTRICTO
             const winX = 165, winY = 34, winW = 150, winH = 112;
-            pxRect(winX - 6, winY - 6, winW + 12, winH + 12, '#12101c'); // Marco exterior
-            pxRect(winX - 3, winY - 3, winW + 6, winH + 6, '#5a3921');   // Marco madera
+            pxRect(winX - 6, winY - 6, winW + 12, winH + 12, '#12101c');
+            pxRect(winX - 3, winY - 3, winW + 6, winH + 6, '#5a3921');
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(winX, winY, winW, winH);
+            ctx.clip();
 
             if (tod === 'day') {
                 pxRect(winX, winY, winW, winH, '#5fcde4');
-                pxRect(winX, winY + 65, winW, 47, '#8be4f5');
-                // Nubes pixel art moviéndose despacio
-                const cloudOffset = Math.floor(animFrame * 0.15) % (winW + 40);
-                const cx = winX + ((cloudOffset - 30 + winW) % winW);
-                pxRect(cx, winY + 22, 26, 8, '#ffffff');
-                pxRect(cx + 5, winY + 17, 16, 6, '#ffffff');
+                pxRect(winX, winY + 55, winW, 57, '#8be4f5');
+                const cloudCycle = winW + 46;
+                const cx = winX - 34 + (Math.floor(animFrame * 0.15) % cloudCycle);
+                pxRect(cx, winY + 18, 28, 8, '#ffffff');
+                pxRect(cx + 6, winY + 13, 16, 6, '#ffffff');
             } else if (tod === 'sunset') {
-                pxRect(winX, winY, winW, 45, '#d95763');
-                pxRect(winX, winY + 45, winW, 38, '#feae34');
-                pxRect(winX, winY + 83, winW, 29, '#fee761');
-                // Sol poniéndose
-                pxRect(winX + 62, winY + 58, 24, 24, '#fff8c9');
+                pxRect(winX, winY, winW, 42, '#d95763');
+                pxRect(winX, winY + 42, winW, 34, '#feae34');
+                pxRect(winX, winY + 76, winW, 36, '#fee761');
+                pxRect(winX + 62, winY + 46, 24, 24, '#fff8c9');
             } else {
                 pxRect(winX, winY, winW, winH, '#0f1329');
-                // Luna pixel art
-                pxRect(winX + 108, winY + 16, 18, 18, '#fee761');
-                pxRect(winX + 114, winY + 14, 14, 14, '#0f1329');
-                // Estrellas parpadeando
-                const stars = [[20, 22], [48, 38], [82, 18], [32, 68], [95, 55], [130, 48]];
+                pxRect(winX + 108, winY + 14, 18, 18, '#fee761');
+                pxRect(winX + 114, winY + 12, 14, 14, '#0f1329');
+                const stars = [[20, 20], [48, 34], [82, 16], [32, 56], [95, 48], [130, 42]];
                 stars.forEach(([sx, sy], i) => {
                     if ((Math.floor(animFrame / 25) + i) % 3 !== 0) {
                         pxRect(winX + sx, winY + sy, 2, 2, '#ffffff');
@@ -1600,10 +2145,23 @@
                 });
             }
 
-            // Silueta de montañas/ciudad lejana en la ventana
-            pxRect(winX, winY + 90, 45, 22, tod === 'night' ? '#19223c' : '#3f5a78');
-            pxRect(winX + 40, winY + 82, 55, 30, tod === 'night' ? '#141c33' : '#324861');
-            pxRect(winX + 90, winY + 88, 60, 24, tod === 'night' ? '#19223c' : '#3f5a78');
+            // Colinas lejanas
+            pxRect(winX, winY + 72, 52, 22, tod === 'night' ? '#19223c' : '#3f5a78');
+            pxRect(winX + 44, winY + 66, 60, 28, tod === 'night' ? '#141c33' : '#324861');
+            pxRect(winX + 96, winY + 70, 56, 24, tod === 'night' ? '#19223c' : '#3f5a78');
+
+            // Pradera verde en la parte inferior de la ventana
+            const meadowCol = tod === 'night' ? '#1b3b2b' : (tod === 'sunset' ? '#3d6e3a' : '#4fa83d');
+            const grassHighlight = tod === 'night' ? '#25523b' : '#63c74d';
+            pxRect(winX, winY + 86, winW, 26, meadowCol);
+            pxRect(winX + 14, winY + 90, 8, 2, grassHighlight);
+            pxRect(winX + 86, winY + 95, 10, 2, grassHighlight);
+            pxRect(winX + 124, winY + 89, 8, 2, grassHighlight);
+
+            // Caballito pixel art pastando en el prado de la ventana
+            drawWindowHorse(winX + 36, winY + 76, animFrame, tod === 'night');
+
+            ctx.restore();
 
             // Cruceta de la ventana
             pxRect(winX + winW / 2 - 2, winY, 4, winH, '#5a3921');
@@ -1615,13 +2173,11 @@
             pxRect(44, 125, 6, 10, '#12101c');
             pxRect(126, 125, 6, 10, '#12101c');
 
-            // Dibujar Acordeón Azul (Eastar) sobre la balda izquierda
             const accShake = (accordionBounceTimer > 0 || timerState.phase === 'break') 
                 ? Math.sin(animFrame * 0.35) * 2 
                 : 0;
             drawPixelAccordion(48 + accShake, 68);
 
-            // Desbloqueo Nivel 5 (16+ bloques): Trofeo Dorado en la balda izquierda
             if (blocks >= 16) {
                 pxRect(114, 106, 16, 8, '#73462c');
                 pxRect(117, 108, 10, 6, '#feae34');
@@ -1637,84 +2193,109 @@
             pxRect(348, 125, 6, 10, '#12101c');
             pxRect(430, 125, 6, 10, '#12101c');
 
-            // Dibujar Altavoz LED Divoom Timebox EVO
             drawPixelDivoom(352, 62, animFrame);
 
-            // Desbloqueo Nivel 2 (2+ bloques): Mini Coche F1 Rojo en la balda derecha
             if (blocks >= 2) {
                 drawPixelF1Car(404, 101);
             }
 
-            // Desbloqueo Nivel 3 (5+ bloques): Plantita Pixel Art en maceta
             if (blocks >= 5) {
-                pxRect(418, 76, 14, 12, '#d95763'); // Maceta
-                pxRect(423, 66, 4, 10, '#38b764');  // Tallo
-                pxRect(417, 68, 6, 4, '#63c74d');   // Hoja izq
-                pxRect(427, 64, 6, 4, '#63c74d');   // Hoja der
+                pxRect(418, 76, 14, 12, '#d95763');
+                pxRect(423, 66, 4, 10, '#38b764');
+                pxRect(417, 68, 6, 4, '#63c74d');
+                pxRect(427, 64, 6, 4, '#63c74d');
             }
 
             // 5. ESCRITORIO PRINCIPAL
             const deskX = 115, deskY = 205, deskW = 285, deskH = 14;
             pxRect(deskX, deskY, deskW, deskH, '#8b5a3c');
             pxRect(deskX, deskY + deskH, deskW, 5, '#5a3921');
-            // Patas de la mesa
             pxRect(deskX + 14, deskY + 19, 12, 68, '#262b44');
             pxRect(deskX + deskW - 26, deskY + 19, 12, 68, '#262b44');
 
             // 6. MONITOR DE ORDENADOR + TECLADO EN EL ESCRITORIO
             const monX = 165, monY = 142, monW = 96, monH = 54;
-            // Soporte del monitor
             pxRect(monX + 40, monY + monH, 16, 9, '#3a4466');
             pxRect(monX + 30, monY + monH + 7, 36, 3, '#5a6988');
-            // Carcasa monitor
             pxRect(monX, monY, monW, monH, '#12101c');
             pxRect(monX + 4, monY + 4, monW - 8, monH - 10, '#1e2638');
 
-            // Pantalla del monitor reflejando el estado del temporizador
             if (timerState.phase === 'work') {
                 pxRect(monX + 10, monY + 10, 34, 6, '#38b6ff');
                 pxRect(monX + 10, monY + 20, 56, 4, '#63c74d');
                 pxRect(monX + 10, monY + 28, 44, 4, '#feae34');
                 if (timerState.isRunning && Math.floor(animFrame / 20) % 2 === 0) {
-                    pxRect(monX + 58, monY + 28, 6, 4, '#ffffff'); // Cursor parpadeando
+                    pxRect(monX + 58, monY + 28, 6, 4, '#ffffff');
                 }
             } else {
-                // Pantalla en descanso: icono café / pausa
                 pxRect(monX + 36, monY + 16, 20, 14, '#feae34');
                 pxRect(monX + 40, monY + 10, 3, 4, '#ffffff');
                 pxRect(monX + 48, monY + 10, 3, 4, '#ffffff');
             }
 
             // Teclado y ratón
-            pxRect(178, 200, 66, 4, '#3a4466');
-            pxRect(252, 200, 10, 4, '#5a6988');
+            pxRect(monX + 16, deskY - 4, 64, 4, '#5a6988');
+            pxRect(monX + 86, deskY - 4, 10, 4, '#8b9bb4');
 
-            // Taza humeante en la esquina izquierda de la mesa
-            pxRect(132, 192, 14, 13, '#e43b44');
-            pxRect(146, 195, 4, 7, '#e43b44');
-            const steamOffset = Math.sin(animFrame * 0.08) * 2;
-            pxRect(136 + steamOffset, 184, 2, 5, 'rgba(255,255,255,0.6)');
-            pxRect(141 - steamOffset, 181, 2, 6, 'rgba(255,255,255,0.6)');
+            // 7. INFINITEBOOK A4 ABIERTO + ROTULADORES EN EL ESCRITORIO
+            drawPixelInfinitebook(282, deskY - 5, blocks);
 
-            // 7. CUADERNO INFINITEBOOK A4 + ROTULADORES A LA DERECHA DEL TECLADO
-            drawPixelInfinitebook(282, 197, blocks);
-
-            // 8. PERRITO COMPAÑERO EN SU CAMITA (ESQUINA INFERIOR IZQUIERDA)
-            const petAwake = petCelebrateTimer > 0 || timerState.phase === 'break' || !timerState.isRunning;
-            drawCozyPet(48, 232, petAwake, animFrame);
-
-            // 9. LUZ AMBIENTAL CÁLIDA DE NOCHE
-            if (tod === 'night') {
-                ctx.fillStyle = 'rgba(254, 174, 52, 0.06)';
+            // 8. LÁMPARA DE ESCRITORIO CÁLIDA
+            pxRect(130, deskY - 4, 18, 4, '#3a4466');
+            pxRect(137, deskY - 34, 4, 30, '#5a6988');
+            pxRect(132, deskY - 42, 16, 10, '#feae34');
+            if (tod === 'night' || tod === 'sunset') {
+                ctx.fillStyle = 'rgba(254, 174, 52, 0.14)';
                 ctx.beginPath();
-                ctx.arc(375, 85, 85, 0, Math.PI * 2);
+                ctx.moveTo(132, deskY - 32);
+                ctx.lineTo(148, deskY - 32);
+                ctx.lineTo(185, deskY);
+                ctx.lineTo(118, deskY);
+                ctx.closePath();
                 ctx.fill();
             }
 
-            // 10. PARTÍCULAS FLOTANTES (NOTAS, CORAZONES, CONFETI)
+            // 9. PERRITO COMPAÑERO EN SU CAMITA (ESQUINA INFERIOR IZQUIERDA)
+            const isPetAwake = petCelebrateTimer > 0 || timerState.phase === 'break' || !timerState.isRunning;
+            drawCozyPet(48, 232, isPetAwake, animFrame);
+
+            // 10. PARTÍCULAS FLOTANTES
             updateAndDrawParticles();
 
             requestAnimationFrame(drawRoomScene);
+        }
+
+        function drawWindowHorse(x, y, frame, isNight) {
+            const coat = isNight ? '#59331d' : '#8b4513';
+            const mane = isNight ? '#1f1209' : '#2d1a0e';
+            const grazing = Math.sin(frame * 0.04) > -0.25; // Alterna entre agacharse a pastar y levantar la cabeza
+
+            // Cuerpo del caballo
+            pxRect(x + 6, y + 6, 18, 9, coat);
+            // Patas finas
+            pxRect(x + 7, y + 15, 2, 7, coat);
+            pxRect(x + 11, y + 15, 2, 7, coat);
+            pxRect(x + 19, y + 15, 2, 7, coat);
+            pxRect(x + 22, y + 15, 2, 7, coat);
+
+            // Cola moviéndose suavemente
+            const tailSway = Math.sin(frame * 0.08) * 1.5;
+            pxRect(x + 3, y + 7 + tailSway, 3, 9, mane);
+
+            if (grazing) {
+                // Cuello y cabeza agachados comiendo hierba
+                pxRect(x + 22, y + 9, 5, 7, coat);
+                pxRect(x + 25, y + 14, 5, 6, coat);
+                pxRect(x + 22, y + 8, 3, 5, mane); // Crin
+                // Briznas de hierba junto al hocico
+                pxRect(x + 29, y + 19, 3, 3, '#63c74d');
+            } else {
+                // Cabeza levantada mirando el paisaje
+                pxRect(x + 21, y + 1, 5, 8, coat);
+                pxRect(x + 24, y + 1, 6, 4, coat);
+                pxRect(x + 22, y - 1, 2, 2, coat); // Orejita
+                pxRect(x + 20, y + 2, 2, 6, mane); // Crin
+            }
         }
 
         function drawPixelAccordion(x, y) {
