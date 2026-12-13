@@ -262,11 +262,11 @@
                     </span>
                     <div class="flex items-center gap-2">
                         <select id="alarmMelodySelect" onchange="changeAlarmMelody()" class="bg-[#12101c] border border-slate-600 rounded px-2 py-1 text-[11px] text-amber-300 font-medium focus:outline-none focus:border-amber-400" title="Elige la melodía de acordeón al acabar el tiempo">
-                            <option value="4">🪗 Fanfarria Acordeón</option>
-                            <option value="0">🪗 Vals Francés</option>
-                            <option value="1">🪗 Melodía París</option>
-                            <option value="2">🪗 Tarantella Alegre</option>
-                            <option value="3">🪗 Paseo Suave</option>
+                            <option value="0">🪗 Vals d'Amélie (Larga)</option>
+                            <option value="1">🪗 Golden Brown (Acordeón)</option>
+                            <option value="2">🪗 Fanfarria Triunfal</option>
+                            <option value="3">🪗 Vals Francés Clásico</option>
+                            <option value="4">🪗 Tarantella Alegre</option>
                         </select>
                         <button onclick="runQuickDemo()" class="text-[11px] text-slate-400 hover:text-amber-300 underline decoration-dotted transition" title="Simula que termina un bloque en 5 segundos para probar las recompensas">
                             ⚡ Demo 5s
@@ -827,7 +827,7 @@
             soundEnabled: true,
             timeMode: 'auto', // 'auto', 'day', 'sunset', 'night'
             divoomScreen: 0,  // 0: F1, 1: Bolsa verde, 2: Corazón, 3: MotoGP, 4: Música
-            alarmMelody: 4,   // Melodía de acordeón elegida para la alarma
+            alarmMelody: 0,   // Melodía de acordeón elegida para la alarma (0 = Vals d'Amélie)
             customWork: 35,
             customBreak: 7,
             // Registro automático de telemetría (sin entrada manual)
@@ -883,7 +883,7 @@
             document.getElementById('customWorkMins').value = appState.customWork || 35;
             document.getElementById('customBreakMins').value = appState.customBreak || 7;
             const melodySel = document.getElementById('alarmMelodySelect');
-            if (melodySel) melodySel.value = String(appState.alarmMelody ?? 4);
+            if (melodySel) melodySel.value = String(appState.alarmMelody ?? 0);
         }
 
         function saveState() {
@@ -895,10 +895,11 @@
         }
 
         /* ============================================================================
-         * 3. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+         * 3. MOTOR DE AUDIO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
          * ============================================================================
          */
         let audioCtx = null;
+        let activeOscillators = [];
 
         function getAudioContext() {
             if (!audioCtx) {
@@ -913,220 +914,188 @@
             return audioCtx;
         }
 
+        function stopAllActiveAudio() {
+            activeOscillators.forEach(node => {
+                try {
+                    node.stop();
+                    node.disconnect();
+                } catch (e) {}
+            });
+            activeOscillators = [];
+        }
+
         function toggleSound() {
             appState.soundEnabled = !appState.soundEnabled;
+            if (!appState.soundEnabled) {
+                stopAlarmLoop();
+                stopAllActiveAudio();
+            }
             saveState();
             updateSoundUI();
-            if (appState.soundEnabled) playClickSound();
+            if (appState.soundEnabled) playClickSound(520);
         }
 
         function updateSoundUI() {
             const icon = document.getElementById('soundIcon');
-            icon.textContent = appState.soundEnabled ? '🔊' : '🔇';
+            if (icon) icon.textContent = appState.soundEnabled ? '🔊' : '🔇';
         }
 
-        function playClickSound() {
+        function playClickSound(freq = 440) {
             if (!appState.soundEnabled) return;
-            const ctx = getAudioContext();
-            if (!ctx) return;
-
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            const ctxA = getAudioContext();
+            if (!ctxA) return;
+            const now = ctxA.currentTime;
+            const osc = ctxA.createOscillator();
+            const gain = ctxA.createGain();
             osc.type = 'square';
-            osc.frequency.setValueAtTime(520, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.05);
-
-            gain.gain.setValueAtTime(0.06, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
             osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.06);
+            gain.connect(ctxA.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
         }
 
-        // Acorde cálido estilo acordeón al hacer clic en el acordeón azul
-        function playAccordionChord(freqs = [261.63, 329.63, 392.00], duration = 0.65) {
+        function playAccordionChord(freqs = [261.63, 329.63, 392.00], duration = 0.75, startOffset = 0) {
             if (!appState.soundEnabled) return;
-            const ctx = getAudioContext();
-            if (!ctx) return;
+            const ctxA = getAudioContext();
+            if (!ctxA) return;
+            const now = ctxA.currentTime + startOffset;
 
-            freqs.forEach((f, idx) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(f + (idx * 0.8), ctx.currentTime);
+            freqs.forEach((f) => {
+                const oscMain = ctxA.createOscillator();
+                const oscDetune = ctxA.createOscillator();
+                const filter = ctxA.createBiquadFilter();
+                const gain = ctxA.createGain();
 
-                gain.gain.setValueAtTime(0.001, ctx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.08);
-                gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
+                oscMain.type = 'sawtooth';
+                oscDetune.type = 'triangle';
+                oscMain.frequency.setValueAtTime(f, now);
+                oscDetune.frequency.setValueAtTime(f * 1.004, now);
 
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + duration);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1450, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.055, now + 0.04);
+                gain.gain.setValueAtTime(0.05, now + duration * 0.72);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+                oscMain.connect(filter);
+                oscDetune.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctxA.destination);
+
+                oscMain.start(now);
+                oscDetune.start(now);
+                oscMain.stop(now + duration + 0.02);
+                oscDetune.stop(now + duration + 0.02);
+
+                activeOscillators.push(oscMain, oscDetune);
+                // Limpieza automática al terminar cada nota (evita acumular nodos con la alarma en bucle)
+                oscMain.onended = () => {
+                    activeOscillators = activeOscillators.filter(n => n !== oscMain && n !== oscDetune);
+                    try { gain.disconnect(); } catch (e) {}
+                };
             });
         }
 
-        // Melodías reales de acordeón (con vibrato de lengüeta)
+        // Melodías reales de acordeón largas (~8.5 a 10 segundos) con vibrato de lengüeta
         const ACCORDION_MELODIES = [
-            // 0. Vals francés alegre
+            // 0. La Valse d'Amélie (Yann Tiersen) - Tema completo (~9.5 segundos)
             [
-                { f: 392.00, t: 0.00, d: 0.22 },
-                { f: 523.25, t: 0.22, d: 0.22 },
-                { f: 493.88, t: 0.44, d: 0.22 },
-                { f: 523.25, t: 0.66, d: 0.22 },
-                { f: 587.33, t: 0.88, d: 0.35 },
-                { f: 523.25, t: 1.25, d: 0.55 }
+                { f: 659.25, t: 0.00, d: 0.24 }, { f: 587.33, t: 0.24, d: 0.24 }, { f: 523.25, t: 0.48, d: 0.24 },
+                { f: 493.88, t: 0.72, d: 0.44 }, { f: 440.00, t: 1.18, d: 0.62 },
+                { f: 587.33, t: 1.86, d: 0.24 }, { f: 523.25, t: 2.10, d: 0.24 }, { f: 493.88, t: 2.34, d: 0.24 },
+                { f: 440.00, t: 2.58, d: 0.44 }, { f: 392.00, t: 3.04, d: 0.62 },
+                { f: 659.25, t: 3.74, d: 0.24 }, { f: 587.33, t: 3.98, d: 0.24 }, { f: 523.25, t: 4.22, d: 0.24 },
+                { f: 493.88, t: 4.46, d: 0.44 }, { f: 440.00, t: 4.92, d: 0.60 },
+                { f: 587.33, t: 5.58, d: 0.22 }, { f: 659.25, t: 5.80, d: 0.22 }, { f: 698.46, t: 6.02, d: 0.26 },
+                { f: 659.25, t: 6.28, d: 0.22 }, { f: 587.33, t: 6.50, d: 0.22 }, { f: 523.25, t: 6.72, d: 0.22 },
+                { f: 493.88, t: 6.94, d: 0.24 }, { f: 440.00, t: 7.20, d: 0.55 },
+                { f: 440.00, t: 7.82, d: 0.22 }, { f: 523.25, t: 8.04, d: 0.22 }, { f: 659.25, t: 8.26, d: 0.28 },
+                { f: 880.00, t: 8.56, d: 0.90 }
             ],
-            // 1. Melodía tipo Amélie / París
+            // 1. Golden Brown (The Stranglers) - Riff icónico + melodía (~9.2 segundos)
             [
-                { f: 659.25, t: 0.00, d: 0.24 },
-                { f: 587.33, t: 0.24, d: 0.24 },
-                { f: 523.25, t: 0.48, d: 0.24 },
-                { f: 493.88, t: 0.72, d: 0.36 },
-                { f: 440.00, t: 1.08, d: 0.60 }
+                { f: 369.99, t: 0.00, d: 0.20 }, { f: 440.00, t: 0.20, d: 0.20 }, { f: 554.37, t: 0.40, d: 0.20 },
+                { f: 440.00, t: 0.60, d: 0.20 }, { f: 554.37, t: 0.80, d: 0.20 }, { f: 659.25, t: 1.00, d: 0.20 }, { f: 554.37, t: 1.20, d: 0.24 },
+                { f: 493.88, t: 1.48, d: 0.20 }, { f: 587.33, t: 1.68, d: 0.20 }, { f: 739.99, t: 1.88, d: 0.20 },
+                { f: 587.33, t: 2.08, d: 0.20 }, { f: 739.99, t: 2.28, d: 0.20 }, { f: 880.00, t: 2.48, d: 0.20 }, { f: 739.99, t: 2.68, d: 0.24 },
+                { f: 369.99, t: 2.98, d: 0.20 }, { f: 440.00, t: 3.18, d: 0.20 }, { f: 554.37, t: 3.38, d: 0.20 },
+                { f: 440.00, t: 3.58, d: 0.20 }, { f: 554.37, t: 3.78, d: 0.20 }, { f: 659.25, t: 3.98, d: 0.20 }, { f: 554.37, t: 4.18, d: 0.24 },
+                { f: 493.88, t: 4.46, d: 0.20 }, { f: 587.33, t: 4.66, d: 0.20 }, { f: 739.99, t: 4.86, d: 0.20 },
+                { f: 659.25, t: 5.06, d: 0.22 }, { f: 587.33, t: 5.28, d: 0.22 }, { f: 554.37, t: 5.50, d: 0.34 },
+                { f: 554.37, t: 5.92, d: 0.36 }, { f: 493.88, t: 6.30, d: 0.24 }, { f: 440.00, t: 6.56, d: 0.44 },
+                { f: 493.88, t: 7.06, d: 0.24 }, { f: 554.37, t: 7.32, d: 0.24 }, { f: 587.33, t: 7.58, d: 0.36 },
+                { f: 554.37, t: 7.96, d: 0.24 }, { f: 493.88, t: 8.22, d: 0.26 }, { f: 440.00, t: 8.50, d: 0.75 }
             ],
-            // 2. Tarantella / Folk festiva
+            // 2. Fanfarria triunfal de acordeón (~8.6 segundos)
             [
-                { f: 440.00, t: 0.00, d: 0.16 },
-                { f: 523.25, t: 0.16, d: 0.16 },
-                { f: 659.25, t: 0.32, d: 0.16 },
-                { f: 587.33, t: 0.48, d: 0.16 },
-                { f: 659.25, t: 0.64, d: 0.20 },
-                { f: 880.00, t: 0.86, d: 0.55 }
+                { f: 523.25, t: 0.00, d: 0.22 }, { f: 659.25, t: 0.22, d: 0.22 }, { f: 783.99, t: 0.44, d: 0.22 },
+                { f: 659.25, t: 0.66, d: 0.20 }, { f: 783.99, t: 0.86, d: 0.26 }, { f: 1046.50, t: 1.14, d: 0.58 },
+                { f: 987.77, t: 1.76, d: 0.22 }, { f: 880.00, t: 1.98, d: 0.22 }, { f: 783.99, t: 2.20, d: 0.26 },
+                { f: 880.00, t: 2.48, d: 0.52 },
+                { f: 659.25, t: 3.06, d: 0.22 }, { f: 783.99, t: 3.28, d: 0.22 }, { f: 880.00, t: 3.50, d: 0.22 },
+                { f: 987.77, t: 3.72, d: 0.24 }, { f: 1046.50, t: 3.98, d: 0.30 }, { f: 783.99, t: 4.30, d: 0.24 },
+                { f: 1046.50, t: 4.56, d: 0.55 },
+                { f: 783.99, t: 5.18, d: 0.22 }, { f: 880.00, t: 5.40, d: 0.22 }, { f: 987.77, t: 5.62, d: 0.22 },
+                { f: 1046.50, t: 5.84, d: 0.26 }, { f: 987.77, t: 6.10, d: 0.22 }, { f: 880.00, t: 6.32, d: 0.22 },
+                { f: 783.99, t: 6.54, d: 0.26 }, { f: 880.00, t: 6.82, d: 0.24 }, { f: 987.77, t: 7.08, d: 0.24 },
+                { f: 1046.50, t: 7.34, d: 0.32 }, { f: 783.99, t: 7.68, d: 0.24 }, { f: 1046.50, t: 7.94, d: 0.85 }
             ],
-            // 3. Paseo mediterráneo suave
+            // 3. Vals francés clásico extendido (~8.8 segundos)
             [
-                { f: 349.23, t: 0.00, d: 0.22 },
-                { f: 440.00, t: 0.22, d: 0.22 },
-                { f: 523.25, t: 0.44, d: 0.22 },
-                { f: 587.33, t: 0.66, d: 0.28 },
-                { f: 659.25, t: 0.96, d: 0.55 }
+                { f: 392.00, t: 0.00, d: 0.25 }, { f: 523.25, t: 0.25, d: 0.25 }, { f: 493.88, t: 0.50, d: 0.25 },
+                { f: 523.25, t: 0.75, d: 0.25 }, { f: 587.33, t: 1.00, d: 0.38 }, { f: 523.25, t: 1.40, d: 0.50 },
+                { f: 440.00, t: 1.95, d: 0.25 }, { f: 587.33, t: 2.20, d: 0.25 }, { f: 523.25, t: 2.45, d: 0.25 },
+                { f: 493.88, t: 2.70, d: 0.25 }, { f: 440.00, t: 2.95, d: 0.25 }, { f: 392.00, t: 3.20, d: 0.48 },
+                { f: 493.88, t: 3.72, d: 0.25 }, { f: 587.33, t: 3.97, d: 0.25 }, { f: 659.25, t: 4.22, d: 0.30 },
+                { f: 523.25, t: 4.54, d: 0.55 },
+                { f: 659.25, t: 5.15, d: 0.25 }, { f: 698.46, t: 5.40, d: 0.25 }, { f: 783.99, t: 5.65, d: 0.45 },
+                { f: 659.25, t: 6.14, d: 0.25 }, { f: 587.33, t: 6.39, d: 0.25 }, { f: 523.25, t: 6.64, d: 0.45 },
+                { f: 587.33, t: 7.14, d: 0.25 }, { f: 659.25, t: 7.39, d: 0.25 }, { f: 587.33, t: 7.64, d: 0.25 },
+                { f: 493.88, t: 7.89, d: 0.25 }, { f: 523.25, t: 8.16, d: 0.80 }
             ],
-            // 4. Fanfarria triunfal de acordeón
+            // 4. Tarantella / Folk festiva larga (~8.5 segundos)
             [
-                { f: 523.25, t: 0.00, d: 0.18 },
-                { f: 659.25, t: 0.18, d: 0.18 },
-                { f: 783.99, t: 0.36, d: 0.18 },
-                { f: 659.25, t: 0.54, d: 0.16 },
-                { f: 783.99, t: 0.70, d: 0.20 },
-                { f: 1046.50, t: 0.92, d: 0.65 }
+                { f: 440.00, t: 0.00, d: 0.20 }, { f: 523.25, t: 0.20, d: 0.20 }, { f: 659.25, t: 0.40, d: 0.20 },
+                { f: 587.33, t: 0.60, d: 0.20 }, { f: 659.25, t: 0.80, d: 0.24 }, { f: 880.00, t: 1.06, d: 0.46 },
+                { f: 783.99, t: 1.56, d: 0.20 }, { f: 659.25, t: 1.76, d: 0.20 }, { f: 587.33, t: 1.96, d: 0.20 },
+                { f: 523.25, t: 2.16, d: 0.24 }, { f: 587.33, t: 2.42, d: 0.46 },
+                { f: 440.00, t: 2.94, d: 0.20 }, { f: 523.25, t: 3.14, d: 0.20 }, { f: 659.25, t: 3.34, d: 0.20 },
+                { f: 783.99, t: 3.54, d: 0.22 }, { f: 880.00, t: 3.78, d: 0.26 }, { f: 783.99, t: 4.06, d: 0.22 },
+                { f: 880.00, t: 4.30, d: 0.50 },
+                { f: 987.77, t: 4.86, d: 0.20 }, { f: 880.00, t: 5.06, d: 0.20 }, { f: 783.99, t: 5.26, d: 0.20 },
+                { f: 659.25, t: 5.46, d: 0.22 }, { f: 783.99, t: 5.70, d: 0.22 }, { f: 880.00, t: 5.94, d: 0.44 },
+                { f: 659.25, t: 6.44, d: 0.20 }, { f: 783.99, t: 6.64, d: 0.20 }, { f: 880.00, t: 6.84, d: 0.20 },
+                { f: 987.77, t: 7.04, d: 0.22 }, { f: 1046.50, t: 7.28, d: 0.26 }, { f: 880.00, t: 7.56, d: 0.80 }
             ]
         ];
         let lastAccordionMelodyIdx = -1;
 
-        function playAccordionMelody(melodyIndex = null) {
+        function playAccordionMelody(specificIndex = null) {
             if (!appState.soundEnabled) return;
-            const ctx = getAudioContext();
-            if (!ctx) return;
-
-            let idx = melodyIndex;
-            if (idx === null) {
-                do {
-                    idx = Math.floor(Math.random() * 4);
-                } while (idx === lastAccordionMelodyIdx && ACCORDION_MELODIES.length > 1);
-                lastAccordionMelodyIdx = idx;
+            stopAllActiveAudio();
+            let idx = specificIndex;
+            if (idx === null || idx < 0 || idx >= ACCORDION_MELODIES.length) {
+                idx = Math.floor(Math.random() * ACCORDION_MELODIES.length);
+                if (idx === lastAccordionMelodyIdx) {
+                    idx = (idx + 1) % ACCORDION_MELODIES.length;
+                }
             }
-
-            const melody = ACCORDION_MELODIES[idx] || ACCORDION_MELODIES[0];
-            melody.forEach(note => {
-                const start = ctx.currentTime + note.t;
-                [-1.6, 1.6].forEach(detune => {
-                    const osc = ctx.createOscillator();
-                    const filter = ctx.createBiquadFilter();
-                    const gain = ctx.createGain();
-
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(note.f + detune, start);
-
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(1450, start);
-
-                    gain.gain.setValueAtTime(0.001, start);
-                    gain.gain.linearRampToValueAtTime(0.038, start + 0.025);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, start + note.d);
-
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(ctx.destination);
-
-                    osc.start(start);
-                    osc.stop(start + note.d + 0.02);
-                });
-            });
-        }
-
-        // Ladrido agudo y más orgánico ("¡Guau-guau!") usando ruido filtrado + golpe vocal
-        function playDogBark() {
-            if (!appState.soundEnabled) return;
-            const ctx = getAudioContext();
-            if (!ctx) return;
-
-            // Crear un pequeño buffer de ruido para el ataque gutural del ladrido
-            const bufferSize = Math.floor(ctx.sampleRate * 0.14);
-            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-            const data = noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
-            }
-
-            [0, 0.23].forEach((offset, idx) => {
-                const start = ctx.currentTime + offset;
-                const dur = idx === 0 ? 0.11 : 0.13;
-                const baseFreq = idx === 0 ? 310 : 345; // Más agudo y vivaz
-
-                // Cuerdas vocales (sawtooth filtrada por formantes de boca de perro)
-                const vocal = ctx.createOscillator();
-                vocal.type = 'sawtooth';
-                vocal.frequency.setValueAtTime(baseFreq * 0.82, start);
-                vocal.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, start + 0.032);
-                vocal.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, start + dur);
-
-                // Formante garganta/hocico (bandpass resonante)
-                const formant = ctx.createBiquadFilter();
-                formant.type = 'bandpass';
-                formant.Q.setValueAtTime(3.2, start);
-                formant.frequency.setValueAtTime(680, start);
-                formant.frequency.exponentialRampToValueAtTime(1450, start + 0.035);
-                formant.frequency.exponentialRampToValueAtTime(620, start + dur);
-
-                // Componente de aire/gruñido inicial
-                const noise = ctx.createBufferSource();
-                noise.buffer = noiseBuffer;
-                const noiseFilter = ctx.createBiquadFilter();
-                noiseFilter.type = 'bandpass';
-                noiseFilter.frequency.setValueAtTime(1100, start);
-                noiseFilter.Q.setValueAtTime(1.8, start);
-
-                const vocalGain = ctx.createGain();
-                vocalGain.gain.setValueAtTime(0.001, start);
-                vocalGain.gain.linearRampToValueAtTime(0.36, start + 0.018);
-                vocalGain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-
-                const noiseGain = ctx.createGain();
-                noiseGain.gain.setValueAtTime(0.18, start);
-                noiseGain.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.85);
-
-                vocal.connect(formant);
-                formant.connect(vocalGain);
-                vocalGain.connect(ctx.destination);
-
-                noise.connect(noiseFilter);
-                noiseFilter.connect(noiseGain);
-                noiseGain.connect(ctx.destination);
-
-                vocal.start(start);
-                vocal.stop(start + dur + 0.01);
-                noise.start(start);
-                noise.stop(start + dur + 0.01);
+            lastAccordionMelodyIdx = idx;
+            const seq = ACCORDION_MELODIES[idx];
+            seq.forEach(note => {
+                playAccordionChord([note.f, note.f * 0.5], note.d, note.t);
             });
         }
 
         function changeAlarmMelody() {
             const sel = document.getElementById('alarmMelodySelect');
             const val = parseInt(sel.value, 10);
-            appState.alarmMelody = isNaN(val) ? 4 : val;
+            appState.alarmMelody = isNaN(val) ? 0 : val;
             saveState();
             playAccordionMelody(appState.alarmMelody);
         }
@@ -1134,13 +1103,13 @@
         function startAlarmLoop(melodyIdx) {
             stopAlarmLoop();
             timerState.isAlarmRinging = true;
-            const chosen = melodyIdx !== undefined ? melodyIdx : (appState.alarmMelody ?? 4);
+            const chosen = melodyIdx !== undefined ? melodyIdx : (appState.alarmMelody ?? 0);
             playAccordionMelody(chosen);
             timerState.alarmLoopId = setInterval(() => {
                 if (timerState.isAlarmRinging) {
                     playAccordionMelody(chosen);
                 }
-            }, 2400);
+            }, 10200);
         }
 
         function stopAlarmLoop() {
@@ -1149,6 +1118,7 @@
                 clearInterval(timerState.alarmLoopId);
                 timerState.alarmLoopId = null;
             }
+            stopAllActiveAudio();
             const banner = document.getElementById('alarmStopBanner');
             if (banner) banner.classList.add('hidden');
         }
@@ -1165,6 +1135,81 @@
                 showSceneBubble(msg);
                 showToast(msg);
             }
+        }
+
+        // Ladrido vivo más agudo (perro pequeño/mediano) con resonancia vocal y aire
+        function playDogBark() {
+            if (!appState.soundEnabled) return;
+            const ctxA = getAudioContext();
+            if (!ctxA) return;
+            const now = ctxA.currentTime;
+
+            [0, 0.21].forEach((offset, idx) => {
+                const t0 = now + offset;
+                const dur = idx === 0 ? 0.14 : 0.17;
+
+                const osc1 = ctxA.createOscillator();
+                const osc2 = ctxA.createOscillator();
+                const formant1 = ctxA.createBiquadFilter();
+                const formant2 = ctxA.createBiquadFilter();
+                const mainGain = ctxA.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+
+                const basePitch = idx === 0 ? 310 : 345;
+                osc1.frequency.setValueAtTime(basePitch * 0.72, t0);
+                osc1.frequency.exponentialRampToValueAtTime(basePitch * 1.38, t0 + 0.032);
+                osc1.frequency.exponentialRampToValueAtTime(basePitch * 0.58, t0 + dur);
+
+                osc2.frequency.setValueAtTime(basePitch * 1.44, t0);
+                osc2.frequency.exponentialRampToValueAtTime(basePitch * 2.55, t0 + 0.032);
+                osc2.frequency.exponentialRampToValueAtTime(basePitch * 1.05, t0 + dur);
+
+                formant1.type = 'bandpass';
+                formant1.frequency.setValueAtTime(920, t0);
+                formant1.Q.setValueAtTime(3.2, t0);
+
+                formant2.type = 'bandpass';
+                formant2.frequency.setValueAtTime(1850, t0);
+                formant2.Q.setValueAtTime(2.6, t0);
+
+                mainGain.gain.setValueAtTime(0.001, t0);
+                mainGain.gain.linearRampToValueAtTime(0.24, t0 + 0.018);
+                mainGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+                const bufferSize = Math.floor(ctxA.sampleRate * 0.055);
+                const noiseBuffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+                const data = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = ctxA.createBufferSource();
+                noise.buffer = noiseBuffer;
+                const noiseFilter = ctxA.createBiquadFilter();
+                noiseFilter.type = 'bandpass';
+                noiseFilter.frequency.setValueAtTime(1600, t0);
+                const noiseGain = ctxA.createGain();
+                noiseGain.gain.setValueAtTime(0.11, t0);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.055);
+
+                osc1.connect(formant1);
+                osc2.connect(formant2);
+                formant1.connect(mainGain);
+                formant2.connect(mainGain);
+                mainGain.connect(ctxA.destination);
+
+                noise.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(ctxA.destination);
+
+                osc1.start(t0);
+                osc2.start(t0);
+                noise.start(t0);
+                osc1.stop(t0 + dur + 0.01);
+                osc2.stop(t0 + dur + 0.01);
+                noise.stop(t0 + 0.06);
+            });
         }
 
         function requestSystemNotificationPermission() {
@@ -1373,7 +1418,7 @@
                 timerState.isDemoRun = false;
 
                 const endWorkMsg = getNextSequenceMessage('endWork');
-                startAlarmLoop(appState.alarmMelody ?? 4);
+                startAlarmLoop(appState.alarmMelody ?? 0);
                 showSceneBubble(endWorkMsg);
 
                 const banner = document.getElementById('alarmStopBanner');
@@ -1413,7 +1458,7 @@
                 updateTimerUI();
             } else {
                 const endBreakMsg = getNextSequenceMessage('endBreak');
-                startAlarmLoop(appState.alarmMelody ?? 4);
+                startAlarmLoop(appState.alarmMelody ?? 0);
                 showSceneBubble(endBreakMsg);
 
                 const banner = document.getElementById('alarmStopBanner');
@@ -1440,7 +1485,9 @@
             const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
             document.getElementById('timerDisplay').textContent = formatted;
-            document.title = `${formatted} • Focus Desk OS`;
+            document.title = timerState.isRunning
+                ? `(${formatted}) ${timerState.phase === 'work' ? '🔥 Enfoque' : '☕ Descanso'} • Focus Desk`
+                : 'Focus Desk OS ✦ Tu Rincón de Estudio';
 
             const badge = document.getElementById('phaseBadge');
             const subtext = document.getElementById('timerSubtext');
@@ -1450,14 +1497,14 @@
                 badge.textContent = '🔥 MODO ENFOQUE';
                 badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#e43b44] text-white border-2 border-[#12101c]';
                 subtext.textContent = timerState.isDemoRun
-                    ? 'Modo Demo rápida (5s) • Prueba de desbloqueo'
-                    : 'Bloque de estudio • +1 paso hacia el siguiente cofre';
-                tipText.innerHTML = '<strong>Combo listo:</strong> Pon música lo-fi o ruido blanco en tu <strong>Divoom Timebox EVO</strong>, abre tu <strong>Infinitebook A4</strong> y dale a Iniciar.';
+                    ? 'Modo Demo • Probando recompensa en 5s'
+                    : 'Bloque de estudio • +1 progreso al terminar';
+                tipText.innerHTML = '<strong>Combo listo:</strong> Pon música lo-fi o ruido blanco en tu <strong>Divoom Timebox EVO</strong>, abre tu <strong>Infinitebook A4</strong> y mantén el foco.';
             } else {
-                badge.textContent = '☕ DESCANSO';
+                badge.textContent = '☕ MODO DESCANSO';
                 badge.className = 'font-pixel text-[10px] px-2.5 py-1.5 rounded bg-[#0099db] text-white border-2 border-[#12101c]';
-                subtext.textContent = 'Pausa activa • Desconecta la vista unos minutos';
-                tipText.innerHTML = '<strong>¡Descanso merecido!</strong> Toca una melodía en tu <strong>acordeón azul</strong> o cambia la animación de tu <strong>Divoom</strong>.';
+                subtext.textContent = 'Tiempo libre • Relaja la vista y desconecta';
+                tipText.innerHTML = '<strong>¡Descanso merecido!</strong> Toca unas notas en tu <strong>acordeón azul</strong> o cambia la animación de tu <strong>Divoom</strong>.';
             }
 
             const startBtn = document.getElementById('startPauseBtn');
@@ -1819,82 +1866,54 @@
             document.getElementById('accordionModal').classList.add('hidden');
         }
 
-        let activeTutorialNodes = [];
+        // Canciones completas adaptadas a las 7 teclas del acordeón Eastar (1=Do5..7=Si5)
+        const TUTORIAL_SONGS = [
+            // 0: Himno de la Alegría completo (3-3-4-5 | 5-4-3-2 | 1-1-2-3 | 3-2-2 ...)
+            [
+                { f: 659.25, t: 0.0, d: 0.35 }, { f: 659.25, t: 0.38, d: 0.35 }, { f: 698.46, t: 0.76, d: 0.35 }, { f: 783.99, t: 1.14, d: 0.35 },
+                { f: 783.99, t: 1.52, d: 0.35 }, { f: 698.46, t: 1.90, d: 0.35 }, { f: 659.25, t: 2.28, d: 0.35 }, { f: 587.33, t: 2.66, d: 0.35 },
+                { f: 523.25, t: 3.04, d: 0.35 }, { f: 523.25, t: 3.42, d: 0.35 }, { f: 587.33, t: 3.80, d: 0.35 }, { f: 659.25, t: 4.18, d: 0.35 },
+                { f: 659.25, t: 4.56, d: 0.52 }, { f: 587.33, t: 5.12, d: 0.22 }, { f: 587.33, t: 5.38, d: 0.65 },
+                { f: 659.25, t: 6.12, d: 0.35 }, { f: 659.25, t: 6.50, d: 0.35 }, { f: 698.46, t: 6.88, d: 0.35 }, { f: 783.99, t: 7.26, d: 0.35 },
+                { f: 783.99, t: 7.64, d: 0.35 }, { f: 698.46, t: 8.02, d: 0.35 }, { f: 659.25, t: 8.40, d: 0.35 }, { f: 587.33, t: 8.78, d: 0.35 },
+                { f: 523.25, t: 9.16, d: 0.35 }, { f: 523.25, t: 9.54, d: 0.35 }, { f: 587.33, t: 9.92, d: 0.35 }, { f: 659.25, t: 10.30, d: 0.35 },
+                { f: 587.33, t: 10.68, d: 0.52 }, { f: 523.25, t: 11.24, d: 0.22 }, { f: 523.25, t: 11.50, d: 0.75 }
+            ],
+            // 1: Bella Ciao completa (3-6-7-1-6 | 3-6-7-1-6 | 3-6-7-1-7-6-1-7-6-3-3-3)
+            [
+                { f: 659.25, t: 0.0, d: 0.25 }, { f: 880.00, t: 0.27, d: 0.25 }, { f: 987.77, t: 0.54, d: 0.25 }, { f: 1046.50, t: 0.81, d: 0.28 }, { f: 880.00, t: 1.12, d: 0.65 },
+                { f: 659.25, t: 1.90, d: 0.25 }, { f: 880.00, t: 2.17, d: 0.25 }, { f: 987.77, t: 2.44, d: 0.25 }, { f: 1046.50, t: 2.71, d: 0.28 }, { f: 880.00, t: 3.02, d: 0.65 },
+                { f: 659.25, t: 3.80, d: 0.25 }, { f: 880.00, t: 4.07, d: 0.25 }, { f: 987.77, t: 4.34, d: 0.25 }, { f: 1046.50, t: 4.62, d: 0.48 },
+                { f: 987.77, t: 5.14, d: 0.25 }, { f: 880.00, t: 5.42, d: 0.25 }, { f: 1046.50, t: 5.70, d: 0.48 },
+                { f: 987.77, t: 6.22, d: 0.25 }, { f: 880.00, t: 6.50, d: 0.25 }, { f: 1318.51, t: 6.78, d: 0.42 }, { f: 1318.51, t: 7.24, d: 0.42 }, { f: 1318.51, t: 7.70, d: 0.85 }
+            ],
+            // 2: Estrellita / Campanita completa (1-1-5-5-6-6-5 | 4-4-3-3-2-2-1 ...)
+            [
+                { f: 523.25, t: 0.0, d: 0.34 }, { f: 523.25, t: 0.37, d: 0.34 }, { f: 783.99, t: 0.74, d: 0.34 }, { f: 783.99, t: 1.11, d: 0.34 },
+                { f: 880.00, t: 1.48, d: 0.34 }, { f: 880.00, t: 1.85, d: 0.34 }, { f: 783.99, t: 2.22, d: 0.65 },
+                { f: 698.46, t: 2.95, d: 0.34 }, { f: 698.46, t: 3.32, d: 0.34 }, { f: 659.25, t: 3.69, d: 0.34 }, { f: 659.25, t: 4.06, d: 0.34 },
+                { f: 587.33, t: 4.43, d: 0.34 }, { f: 587.33, t: 4.80, d: 0.34 }, { f: 523.25, t: 5.17, d: 0.65 },
+                { f: 783.99, t: 5.90, d: 0.34 }, { f: 783.99, t: 6.27, d: 0.34 }, { f: 698.46, t: 6.64, d: 0.34 }, { f: 698.46, t: 7.01, d: 0.34 },
+                { f: 659.25, t: 7.38, d: 0.34 }, { f: 659.25, t: 7.75, d: 0.34 }, { f: 587.33, t: 8.12, d: 0.65 },
+                { f: 783.99, t: 8.85, d: 0.34 }, { f: 783.99, t: 9.22, d: 0.34 }, { f: 698.46, t: 9.59, d: 0.34 }, { f: 698.46, t: 9.96, d: 0.34 },
+                { f: 659.25, t: 10.33, d: 0.34 }, { f: 659.25, t: 10.70, d: 0.34 }, { f: 587.33, t: 11.07, d: 0.70 }
+            ]
+        ];
 
-        function stopTutorialSong() {
-            activeTutorialNodes.forEach(node => {
-                try { node.stop(); } catch (e) {}
+        function playTutorialSong(idx) {
+            if (!appState.soundEnabled) {
+                showToast('🔇 Activa el audio arriba para oír la guía');
+                return;
+            }
+            stopAllActiveAudio();
+            const song = TUTORIAL_SONGS[idx] || TUTORIAL_SONGS[0];
+            song.forEach(n => {
+                playAccordionChord([n.f, n.f * 0.5], n.d, n.t);
             });
-            activeTutorialNodes = [];
         }
 
-        function playTutorialSong(songIndex) {
-            if (!appState.soundEnabled) return;
-            const ctx = getAudioContext();
-            if (!ctx) return;
-
-            stopTutorialSong();
-
-            // Notas exactas en las 7 teclas del acordeón Eastar (Do5=523.25 a Si5=987.77)
-            const C = 523.25, D = 587.33, E = 659.25, F = 698.46, G = 783.99, A = 880.00, B = 987.77;
-
-            const songs = [
-                // 0: Himno de la Alegría completo (dos frases completas ~9 segundos)
-                [
-                    { f: E, t: 0.00, d: 0.34 }, { f: E, t: 0.36, d: 0.34 }, { f: F, t: 0.72, d: 0.34 }, { f: G, t: 1.08, d: 0.34 },
-                    { f: G, t: 1.44, d: 0.34 }, { f: F, t: 1.80, d: 0.34 }, { f: E, t: 2.16, d: 0.34 }, { f: D, t: 2.52, d: 0.34 },
-                    { f: C, t: 2.88, d: 0.34 }, { f: C, t: 3.24, d: 0.34 }, { f: D, t: 3.60, d: 0.34 }, { f: E, t: 3.96, d: 0.34 },
-                    { f: E, t: 4.32, d: 0.50 }, { f: D, t: 4.86, d: 0.22 }, { f: D, t: 5.10, d: 0.65 },
-                    // Segunda frase conclusiva
-                    { f: E, t: 5.90, d: 0.34 }, { f: E, t: 6.26, d: 0.34 }, { f: F, t: 6.62, d: 0.34 }, { f: G, t: 6.98, d: 0.34 },
-                    { f: G, t: 7.34, d: 0.34 }, { f: F, t: 7.70, d: 0.34 }, { f: E, t: 8.06, d: 0.34 }, { f: D, t: 8.42, d: 0.34 },
-                    { f: C, t: 8.78, d: 0.34 }, { f: C, t: 9.14, d: 0.34 }, { f: D, t: 9.50, d: 0.34 }, { f: E, t: 9.86, d: 0.34 },
-                    { f: D, t: 10.22, d: 0.50 }, { f: C, t: 10.76, d: 0.22 }, { f: C, t: 11.00, d: 0.75 }
-                ],
-                // 1: Bella Ciao completa (melodía entera con remate ~8.5 segundos)
-                [
-                    { f: E, t: 0.00, d: 0.24 }, { f: A, t: 0.26, d: 0.24 }, { f: B, t: 0.52, d: 0.24 }, { f: C * 2, t: 0.78, d: 0.30 }, { f: A, t: 1.12, d: 0.65 },
-                    { f: E, t: 1.95, d: 0.24 }, { f: A, t: 2.21, d: 0.24 }, { f: B, t: 2.47, d: 0.24 }, { f: C * 2, t: 2.73, d: 0.30 }, { f: A, t: 3.07, d: 0.65 },
-                    { f: E, t: 3.90, d: 0.24 }, { f: A, t: 4.16, d: 0.24 }, { f: B, t: 4.42, d: 0.24 }, { f: C * 2, t: 4.68, d: 0.42 },
-                    { f: B, t: 5.14, d: 0.24 }, { f: A, t: 5.40, d: 0.24 }, { f: C * 2, t: 5.66, d: 0.42 },
-                    { f: B, t: 6.12, d: 0.24 }, { f: A, t: 6.38, d: 0.24 }, { f: E * 2, t: 6.66, d: 0.42 },
-                    { f: E * 2, t: 7.12, d: 0.42 }, { f: E * 2, t: 7.58, d: 0.75 }
-                ],
-                // 2: Estrellita / Campanita completa (~10 segundos)
-                [
-                    { f: C, t: 0.00, d: 0.36 }, { f: C, t: 0.40, d: 0.36 }, { f: G, t: 0.80, d: 0.36 }, { f: G, t: 1.20, d: 0.36 },
-                    { f: A, t: 1.60, d: 0.36 }, { f: A, t: 2.00, d: 0.36 }, { f: G, t: 2.40, d: 0.72 },
-                    { f: F, t: 3.25, d: 0.36 }, { f: F, t: 3.65, d: 0.36 }, { f: E, t: 4.05, d: 0.36 }, { f: E, t: 4.45, d: 0.36 },
-                    { f: D, t: 4.85, d: 0.36 }, { f: D, t: 5.25, d: 0.36 }, { f: C, t: 5.65, d: 0.72 },
-                    { f: G, t: 6.50, d: 0.34 }, { f: G, t: 6.88, d: 0.34 }, { f: F, t: 7.26, d: 0.34 }, { f: F, t: 7.64, d: 0.34 },
-                    { f: E, t: 8.02, d: 0.34 }, { f: E, t: 8.40, d: 0.34 }, { f: D, t: 8.78, d: 0.65 },
-                    { f: C, t: 9.55, d: 0.36 }, { f: C, t: 9.95, d: 0.36 }, { f: G, t: 10.35, d: 0.36 }, { f: G, t: 10.75, d: 0.36 },
-                    { f: A, t: 11.15, d: 0.36 }, { f: A, t: 11.55, d: 0.36 }, { f: G, t: 11.95, d: 0.80 }
-                ]
-            ];
-
-            const notes = songs[songIndex] || songs[0];
-            notes.forEach(note => {
-                const start = ctx.currentTime + note.t;
-                [-1.5, 1.5].forEach(detune => {
-                    const osc = ctx.createOscillator();
-                    const filter = ctx.createBiquadFilter();
-                    const gain = ctx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(note.f + detune, start);
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(1450, start);
-                    gain.gain.setValueAtTime(0.001, start);
-                    gain.gain.linearRampToValueAtTime(0.04, start + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, start + note.d);
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(start);
-                    osc.stop(start + note.d + 0.02);
-                    activeTutorialNodes.push(osc);
-                });
-            });
+        function stopTutorialSong() {
+            stopAllActiveAudio();
         }
 
         function renderStatsDashboard() {
