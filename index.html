@@ -838,32 +838,46 @@
             endTimestamp: null,
             isRunning: false,
             intervalId: null,
+            exactTimeoutId: null,
             alarmLoopId: null,
             isAlarmRinging: false
         };
 
-        const canvas = document.getElementById('cozyCanvas');
-        const ctx = canvas.getContext('2d');
-        let animFrame = 0;
-        let petCelebrateTimer = 0;
-        let horseGreetTimer = 0;
-        let accordionBounceTimer = 0;
-        let particles = [];
-        let bubbleTimeout = null;
+        // Web Worker inline: evita que el navegador congele el temporizador en segundo plano
+        let timerWorker = null;
+        try {
+            const workerCode = `
+                let tId = null;
+                self.onmessage = function(e) {
+                    if (e.data === 'start') {
+                        if (tId) clearInterval(tId);
+                        tId = setInterval(() => self.postMessage('tick'), 500);
+                    } else if (e.data === 'stop') {
+                        if (tId) {
+                            clearInterval(tId);
+                            tId = null;
+                        }
+                    }
+                };
+            `;
+            const blob = new Blob([workerCode], { type: 'application/javascript' });
+            timerWorker = new Worker(URL.createObjectURL(blob));
+            timerWorker.onmessage = function(e) {
+                if (e.data === 'tick') syncTimerWithClock();
+            };
+        } catch (err) {
+            console.warn('Web Worker no disponible, usando temporizador estándar:', err);
+        }
 
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    appState = {
-                        ...appState,
-                        ...parsed,
-                        dailyMinutes: parsed.dailyMinutes || {},
-                        modeCounts: { pomodoro: 0, deep: 0, free: 0, ...(parsed.modeCounts || {}) },
-                        sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : [],
-                        bestStreak: parsed.bestStreak || 0
-                    };
+                    appState = { ...appState, ...parsed };
+                    if (!appState.dailyMinutes) appState.dailyMinutes = {};
+                    if (!appState.modeCounts) appState.modeCounts = { pomodoro: 0, deep: 0, free: 0 };
+                    if (!Array.isArray(appState.sessionHistory)) appState.sessionHistory = [];
                 }
             } catch (e) {
                 console.warn('No se pudo cargar localStorage:', e);
@@ -1456,13 +1470,25 @@
                 showSceneBubble(getNextSequenceMessage('startBreak'));
             }
 
+            if (timerWorker) {
+                timerWorker.postMessage('start');
+            }
             timerState.intervalId = setInterval(syncTimerWithClock, 400);
+            if (timerState.exactTimeoutId) clearTimeout(timerState.exactTimeoutId);
+            timerState.exactTimeoutId = setTimeout(syncTimerWithClock, Math.max(0, timerState.remainingSeconds * 1000 + 50));
         }
 
         function pauseTimer(silent = false) {
+            if (timerWorker) {
+                timerWorker.postMessage('stop');
+            }
             if (timerState.intervalId) {
                 clearInterval(timerState.intervalId);
                 timerState.intervalId = null;
+            }
+            if (timerState.exactTimeoutId) {
+                clearTimeout(timerState.exactTimeoutId);
+                timerState.exactTimeoutId = null;
             }
             if (timerState.isRunning && timerState.endTimestamp) {
                 timerState.remainingSeconds = Math.max(0, Math.ceil((timerState.endTimestamp - Date.now()) / 1000));
@@ -1945,6 +1971,15 @@
                 showSceneBubble(msg);
             }
         }
+
+        const canvas = document.getElementById('cozyCanvas');
+        const ctx = canvas.getContext('2d');
+        let animFrame = 0;
+        let petCelebrateTimer = 0;
+        let horseGreetTimer = 0;
+        let accordionBounceTimer = 0;
+        let particles = [];
+        let bubbleTimeout = null;
 
         canvas.addEventListener('click', (e) => {
             const rect = canvas.getBoundingClientRect();
