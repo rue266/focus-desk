@@ -123,59 +123,119 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #5a6988;
         }
-        /* Panel extra: Planificador por horas y Sonidos ambientales */
-    .fd-extras {
-      max-width: 960px;
-      margin: 18px auto 32px;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 16px;
-      padding: 0 12px;
-    }
-    @media (max-width: 820px) {
-      .fd-extras { grid-template-columns: 1fr; }
-    }
-    .fd-panel {
-      background: rgba(255, 250, 243, 0.94);
-      border: 1px solid #d9cbb8;
-      border-radius: 16px;
-      padding: 16px;
-      color: #3a2e25;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .fd-panel h3 {
-      margin: 0 0 10px;
-      font-size: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .fd-todo-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .fd-times-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; font-size: 12px; }
-    .fd-input-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .fd-panel input[type="time"], .fd-panel input[type="text"] {
-      border: 1px solid #d9cbb8; border-radius: 8px; padding: 6px 8px; font-size: 13px; background: #fff; color: #3a2e25; width: 100%;
-    }
-    .fd-btn {
-      background: #6b8e78; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .fd-btn-soft {
-      background: #f0e6d8; color: #3a2e25; border: 1px solid #d9cbb8; border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
-    }
-    .fd-hint { font-size: 11px; color: #466853; font-weight: 600; }
-    .fd-todo-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
-    .fd-todo-item {
-      display: flex; align-items: flex-start; gap: 8px; background: #f5ede2; border: 1px solid #e4d6c4; border-radius: 10px; padding: 8px; font-size: 13px;
-    }
-    .fd-todo-item.done .fd-todo-text { text-decoration: line-through; opacity: 0.6; }
-    .fd-todo-main { flex: 1; }
-    .fd-badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #fff; border: 1px solid #e4d6c4; color: #b36b4b; }
-    .fd-badge-green { background: rgba(107,142,120,0.16); color: #466853; border-color: transparent; }
-    .fd-ambient-row {
-      display: grid; grid-template-columns: 118px 1fr 38px; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px;
-    }
-    .fd-ambient-row input[type="range"] { width: 100%; accent-color: #6b8e78; cursor: pointer; }
+
+        /* Panel extra: Planificador por horas y Sonidos ambientales (estética Focus Desk OS) */
+        .fd-extras {
+            width: 100%;
+            max-width: 72rem;
+            margin: 1.25rem auto 0;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.25rem;
+        }
+        @media (max-width: 1024px) {
+            .fd-extras { grid-template-columns: 1fr; }
+        }
+        .fd-panel {
+            padding: 1rem 1.25rem;
+        }
+        .fd-panel h3 {
+            margin: 0 0 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .fd-todo-form { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.75rem; }
+        .fd-times-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+        .fd-input-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
+        .fd-panel input[type="time"],
+        .fd-panel input[type="text"] {
+            background-color: #12101c;
+            border: 2px solid #475569;
+            border-radius: 6px;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.8rem;
+            color: #f4f4f4;
+            width: 100%;
+            outline: none;
+        }
+        .fd-panel input[type="time"]:focus,
+        .fd-panel input[type="text"]:focus {
+            border-color: var(--accent-amber);
+        }
+        .fd-hint {
+            font-size: 0.72rem;
+            color: #63c74d;
+            font-weight: 600;
+        }
+        .fd-todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+        .fd-todo-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.6rem 0.7rem;
+            font-size: 0.8rem;
+            color: #f4f4f4;
+        }
+        .fd-todo-item input[type="checkbox"] {
+            accent-color: #63c74d;
+            margin-top: 0.2rem;
+            cursor: pointer;
+        }
+        .fd-todo-item.done .fd-todo-text {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+        .fd-todo-main { flex: 1; }
+        .fd-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.12rem 0.45rem;
+            border-radius: 4px;
+            background-color: #12101c;
+            border: 1px solid #475569;
+            color: #feae34;
+        }
+        .fd-badge-green {
+            background-color: rgba(99, 199, 77, 0.16);
+            color: #63c74d;
+            border-color: rgba(99, 199, 77, 0.4);
+        }
+        .fd-ambient-row {
+            display: grid;
+            grid-template-columns: 122px 1fr 40px;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+        .fd-ambient-row input[type="range"] {
+            width: 100%;
+            accent-color: #feae34;
+            cursor: pointer;
+        }
+        .fd-amb-val {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-align: right;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="p-3 sm:p-5 md:p-6 flex flex-col items-center justify-between">
@@ -432,6 +492,58 @@
         </section>
     </main>
 
+    <!-- PLANIFICADOR POR HORAS Y SONIDOS AMBIENTALES -->
+    <section class="fd-extras">
+        <div class="pixel-box fd-panel">
+            <h3>
+                <span class="font-pixel text-[11px] sm:text-xs text-[#feae34]">🗓 PLAN POR HORAS</span>
+                <span id="fdPlanCount" class="text-[11px] text-slate-300 bg-[#12101c] px-2 py-0.5 rounded">0 tareas</span>
+            </h3>
+            <form class="fd-todo-form pixel-box-inner p-3" onsubmit="fdAddTodo(event)">
+                <div class="fd-times-row">
+                    <input type="time" id="fdTodoStart" value="10:00" oninput="fdUpdatePreview()" />
+                    <span>hasta</span>
+                    <input type="time" id="fdTodoEnd" value="12:00" oninput="fdUpdatePreview()" />
+                </div>
+                <div class="fd-input-row">
+                    <input type="text" id="fdTodoText" placeholder="Ej: Repasar apuntes..." required maxlength="80" />
+                    <button type="submit" class="pixel-btn bg-[#63c74d] text-[#12101c] font-bold text-xs px-3 py-1.5 rounded-lg shrink-0">+ Añadir</button>
+                </div>
+                <div class="fd-hint" id="fdTodoHint">Tramo de 120 min → ~4 bloques de 25/5</div>
+            </form>
+            <div class="fd-todo-list" id="fdTodoList"></div>
+        </div>
+
+        <div class="pixel-box fd-panel">
+            <h3>
+                <span class="font-pixel text-[11px] sm:text-xs text-[#38b6ff]">🌧 AMBIENTE</span>
+                <button type="button" class="pixel-btn bg-[#e43b44] text-white font-bold text-[10px] px-2.5 py-1 rounded-lg" onclick="fdMuteAmbient()">🔇 Silenciar</button>
+            </h3>
+            <div class="pixel-box-inner p-3">
+                <div class="fd-ambient-row">
+                    <span>🌧 Lluvia suave</span>
+                    <input type="range" min="0" max="100" value="0" id="fdAmbRain" oninput="fdSetAmb('rain', this.value)" />
+                    <span id="fdAmbRainVal" class="fd-amb-val">0%</span>
+                </div>
+                <div class="fd-ambient-row">
+                    <span>🔥 Chimenea</span>
+                    <input type="range" min="0" max="100" value="0" id="fdAmbFire" oninput="fdSetAmb('fire', this.value)" />
+                    <span id="fdAmbFireVal" class="fd-amb-val">0%</span>
+                </div>
+                <div class="fd-ambient-row">
+                    <span>🌫 Ruido marrón</span>
+                    <input type="range" min="0" max="100" value="0" id="fdAmbBrown" oninput="fdSetAmb('brown', this.value)" />
+                    <span id="fdAmbBrownVal" class="fd-amb-val">0%</span>
+                </div>
+                <div class="fd-ambient-row mb-0">
+                    <span>🍃 Viento suave</span>
+                    <input type="range" min="0" max="100" value="0" id="fdAmbWind" oninput="fdSetAmb('wind', this.value)" />
+                    <span id="fdAmbWindVal" class="fd-amb-val">0%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer class="w-full max-w-6xl mt-5 text-center text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2 px-2">
         <span>Hecho con ❤️ para tus sesiones de estudio • Guardado automático en este navegador</span>
         <button onclick="confirmResetProgress()" class="text-slate-500 hover:text-rose-400 underline decoration-dotted transition">
@@ -516,7 +628,7 @@
                 <div class="pixel-box-inner p-3 text-center">
                     <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Media / Día</div>
                     <div id="kpiDailyAvg" class="font-pixel text-sm sm:text-base text-rose-400">0m</div>
-                    <div class="text-[10px] text-slate-400 mt-1">Días activos</div>
+                    <div id="kpiDailyAvgSub" class="text-[10px] text-slate-400 mt-1">Días activos</div>
                 </div>
             </div>
 
@@ -711,53 +823,6 @@
     </div>
 
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-    <section class="fd-extras">
-    <!-- Planificador por horas y bloques -->
-    <div class="fd-panel">
-      <h3>🗓 Plan por horas</h3>
-      <form class="fd-todo-form" onsubmit="fdAddTodo(event)">
-        <div class="fd-times-row">
-          <input type="time" id="fdTodoStart" value="10:00" oninput="fdUpdatePreview()" />
-          <span>hasta</span>
-          <input type="time" id="fdTodoEnd" value="12:00" oninput="fdUpdatePreview()" />
-        </div>
-        <div class="fd-input-row">
-          <input type="text" id="fdTodoText" placeholder="Ej: Repasar apuntes..." required maxlength="80" />
-          <button type="submit" class="fd-btn">+ Añadir</button>
-        </div>
-        <div class="fd-hint" id="fdTodoHint">Tramo de 120 min → ~4 bloques de 25/5</div>
-      </form>
-      <div class="fd-todo-list" id="fdTodoList"></div>
-    </div>
-
-    <!-- Sonidos ambientales -->
-    <div class="fd-panel">
-      <h3>
-        <span>🌧 Sonidos ambientales</span>
-        <button type="button" class="fd-btn-soft" onclick="fdMuteAmbient()">Silenciar</button>
-      </h3>
-      <div class="fd-ambient-row">
-        <span>🌧 Lluvia suave</span>
-        <input type="range" min="0" max="100" value="0" id="fdAmbRain" oninput="fdSetAmb('rain', this.value)" />
-        <span id="fdAmbRainVal">0%</span>
-      </div>
-      <div class="fd-ambient-row">
-        <span>🔥 Chimenea</span>
-        <input type="range" min="0" max="100" value="0" id="fdAmbFire" oninput="fdSetAmb('fire', this.value)" />
-        <span id="fdAmbFireVal">0%</span>
-      </div>
-      <div class="fd-ambient-row">
-        <span>🌫 Ruido marrón</span>
-        <input type="range" min="0" max="100" value="0" id="fdAmbBrown" oninput="fdSetAmb('brown', this.value)" />
-        <span id="fdAmbBrownVal">0%</span>
-      </div>
-      <div class="fd-ambient-row">
-        <span>🍃 Viento suave</span>
-        <input type="range" min="0" max="100" value="0" id="fdAmbWind" oninput="fdSetAmb('wind', this.value)" />
-        <span id="fdAmbWindVal">0%</span>
-      </div>
-    </div>
-  </section>
 
     <script>
         /* ============================================================================
@@ -943,7 +1008,6 @@
             isAlarmRinging: false
         };
 
-        // Web Worker inline: evita que el navegador congele el temporizador en segundo plano
         let timerWorker = null;
         try {
             const workerCode = `
@@ -1158,7 +1222,6 @@
         }
 
         const ACCORDION_MELODIES = [
-            // 0: La Valse d'Amélie
             {
                 name: "La Valse d'Amélie",
                 notes: [
@@ -1168,7 +1231,6 @@
                     [493.88, 0.35], [440.00, 0.25], [392.00, 0.35], [349.23, 0.25], [392.00, 0.35], [349.23, 0.25], [329.63, 0.90]
                 ]
             },
-            // 1: Golden Brown
             {
                 name: 'Golden Brown',
                 notes: [
@@ -1178,7 +1240,6 @@
                     [329.63, 0.28], [415.30, 0.28], [493.88, 0.28], [587.33, 0.28], [659.25, 0.70]
                 ]
             },
-            // 2: Gerudo Valley / Zelda
             {
                 name: 'Gerudo Valley / Zelda',
                 notes: [
@@ -1188,7 +1249,6 @@
                     [659.25, 0.28], [587.33, 0.28], [554.37, 0.28], [493.88, 0.35], [554.37, 0.85]
                 ]
             },
-            // 3: Interstellar
             {
                 name: 'Interstellar',
                 notes: [
@@ -1198,7 +1258,6 @@
                     [587.33, 0.45], [659.25, 0.45], [659.25, 0.90]
                 ]
             },
-            // 4: Bella Ciao
             {
                 name: 'Bella Ciao',
                 notes: [
@@ -1208,7 +1267,6 @@
                     [523.25, 0.40], [493.88, 0.25], [440.00, 0.25], [659.25, 0.40], [659.25, 0.40], [659.25, 0.65]
                 ]
             },
-            // 5: Himno de la Alegría
             {
                 name: 'Himno de la Alegría',
                 notes: [
@@ -1218,7 +1276,6 @@
                     [659.25, 0.50], [587.33, 0.22], [587.33, 0.70]
                 ]
             },
-            // 6: Interstellar MP3 (fallback estilo órgano "No Time for Caution" si aún no se subió el archivo)
             {
                 name: 'Interstellar MP3',
                 notes: [
@@ -1404,7 +1461,6 @@
         }
 
         const TUTORIAL_SONGS = [
-            // 0: Himno de la Alegría completo (teclas 1..5)
             [
                 [659.25, 0.35], [659.25, 0.35], [698.46, 0.35], [783.99, 0.35],
                 [783.99, 0.35], [698.46, 0.35], [659.25, 0.35], [587.33, 0.35],
@@ -1415,14 +1471,12 @@
                 [523.25, 0.35], [523.25, 0.35], [587.33, 0.35], [659.25, 0.35],
                 [587.33, 0.52], [523.25, 0.22], [523.25, 0.75]
             ],
-            // 1: Bella Ciao
             [
                 [659.25, 0.28], [880.00, 0.28], [987.77, 0.28], [523.25, 0.28], [880.00, 0.60],
                 [659.25, 0.28], [880.00, 0.28], [987.77, 0.28], [523.25, 0.28], [880.00, 0.60],
                 [659.25, 0.28], [880.00, 0.28], [987.77, 0.28], [523.25, 0.42], [987.77, 0.28], [880.00, 0.28],
                 [523.25, 0.42], [987.77, 0.28], [880.00, 0.28], [659.25, 0.42], [659.25, 0.42], [659.25, 0.70]
             ],
-            // 2: Estrellita / Campanita
             [
                 [523.25, 0.35], [523.25, 0.35], [783.99, 0.35], [783.99, 0.35], [880.00, 0.35], [880.00, 0.35], [783.99, 0.70],
                 [698.46, 0.35], [698.46, 0.35], [659.25, 0.35], [659.25, 0.35], [587.33, 0.35], [587.33, 0.35], [523.25, 0.70],
@@ -1521,6 +1575,8 @@
 
             timerState.remainingSeconds = timerState.workSeconds;
             updateTimerUI();
+            if (typeof fdUpdatePreview === 'function') fdUpdatePreview();
+            if (typeof fdRenderTodos === 'function') fdRenderTodos();
             playClickSound(540);
         }
 
@@ -1537,6 +1593,8 @@
             timerState.breakSeconds = b * 60;
             timerState.remainingSeconds = timerState.workSeconds;
             updateTimerUI();
+            if (typeof fdUpdatePreview === 'function') fdUpdatePreview();
+            if (typeof fdRenderTodos === 'function') fdRenderTodos();
         }
 
         function toggleTimer() {
@@ -2103,7 +2161,6 @@
             } else if (x >= 165 && x <= 315 && y >= 32 && y <= 146) {
                 cycleTimeOfDay();
             }
-            // Si hace clic en la pared vacía no suena nada
         });
 
         function showSceneBubble(text) {
@@ -2227,7 +2284,6 @@
             const tod = getEffectiveTimeOfDay();
             const blocks = appState.completedBlocks;
 
-            // 1. PARED Y SUELO DE LA HABITACIÓN
             const wallColor = tod === 'night' ? '#1c2038' : (tod === 'sunset' ? '#2c243b' : '#2b324e');
             const wallAccent = tod === 'night' ? '#15182b' : (tod === 'sunset' ? '#221b30' : '#222840');
             drawPixelRect(0, 0, 480, 235, wallColor);
@@ -2237,7 +2293,6 @@
             drawPixelRect(0, 235, 480, 75, '#3a2822');
             drawPixelRect(0, 235, 480, 4, '#12101c');
 
-            // 2. VENTANA CENTRAL CON PAISAJE, NUBES RECORTADAS Y CABALLO PASTANDO
             const winX = 170, winY = 38, winW = 140, winH = 104;
             drawPixelRect(winX - 6, winY - 6, winW + 12, winH + 12, '#12101c');
             drawPixelRect(winX - 3, winY - 3, winW + 6, winH + 6, '#5a3d31');
@@ -2274,7 +2329,6 @@
                 }
             }
 
-            // Pradera verde y colina suave bajo el cielo
             const meadowY = winY + skyH;
             const grassMain = tod === 'night' ? '#1b4332' : (tod === 'sunset' ? '#4a7c36' : '#58b647');
             const grassDark = tod === 'night' ? '#122e22' : (tod === 'sunset' ? '#365c27' : '#3e8e33');
@@ -2284,7 +2338,6 @@
             drawPixelRect(winX + 118, meadowY + 10, 3, 3, '#ffffff');
             drawPixelRect(winX + 95, meadowY + 20, 3, 3, '#ff8fa3');
 
-            // Caballo pastando en la pradera (centrado un poco más a la izquierda para que no se corte la cabeza)
             const hx = winX + 34;
             const hy = meadowY - 2;
             const grazeCycle = Math.floor(animFrame / 45) % 4;
@@ -2319,11 +2372,9 @@
 
             ctx.restore();
 
-            // Cruceta de madera de la ventana encima del paisaje recortado
             drawPixelRect(winX + winW / 2 - 2, winY, 4, winH, '#5a3d31');
             drawPixelRect(winX, winY + winH / 2 - 2, winW, 4, '#5a3d31');
 
-            // 3. BALDA IZQUIERDA: ACORDEÓN AZUL + TROFEOS/PLANTAS
             drawPixelRect(30, 128, 118, 8, '#6e4736');
             drawPixelRect(30, 136, 118, 4, '#12101c');
 
@@ -2344,14 +2395,12 @@
                 drawPixelRect(56 + bellowW + 9, ky, 6, 3, '#ffffff');
             }
 
-            // Plantita pixel art junto al acordeón
             drawPixelRect(108, 112, 18, 16, '#c2410c');
             drawPixelRect(106, 110, 22, 4, '#ea580c');
             drawPixelRect(114, 96, 6, 14, '#16a34a');
             drawPixelRect(108, 100, 8, 6, '#22c55e');
             drawPixelRect(120, 98, 8, 6, '#4ade80');
 
-            // 4. BALDA DERECHA: DIVOOM TIMEBOX EVO + LIBROS + COCHE F1 + COPA
             drawPixelRect(332, 128, 118, 8, '#6e4736');
             drawPixelRect(332, 136, 118, 4, '#12101c');
 
@@ -2393,7 +2442,6 @@
                 });
             }
 
-            // Un par de libros de estudio apoyados en la balda junto al Divoom
             drawPixelRect(387, 94, 8, 34, '#e43b44');
             drawPixelRect(389, 98, 4, 3, '#feae34');
             drawPixelRect(396, 98, 7, 30, '#0099db');
@@ -2415,13 +2463,11 @@
                 drawPixelRect(421, 70, 16, 12, '#ffd166');
             }
 
-            // 5. MESA DE ESTUDIO COMPACTA (DERECHA-CENTRO) + PORTÁTIL BAJO VENTANA + CUADERNO A LA DERECHA
             drawPixelRect(135, 222, 305, 14, '#8d5b4c');
             drawPixelRect(135, 236, 305, 5, '#12101c');
             drawPixelRect(152, 241, 15, 69, '#5a3d31');
             drawPixelRect(408, 241, 15, 69, '#5a3d31');
 
-            // Portátil centrado justo debajo de la ventana (x: 204..276) con pantalla interactiva
             drawPixelRect(204, 174, 72, 44, '#1e293b');
             const scrMode = appState.laptopScreen || 0;
             const scrBg = scrMode === 0 ? (timerState.isRunning ? '#0f2942' : '#172033') : (scrMode === 1 ? '#112a24' : '#2a1c3b');
@@ -2442,7 +2488,6 @@
             }
             drawPixelRect(196, 218, 88, 4, '#94a3b8');
 
-            // Infinitebook A4 y bolis a la derecha de la mesa (x: 315..426)
             drawPixelRect(315, 202, 84, 20, '#12101c');
             drawPixelRect(319, 204, 36, 16, '#f8fafc');
             drawPixelRect(359, 204, 36, 16, '#f8fafc');
@@ -2457,37 +2502,30 @@
             drawPixelRect(424, 215, 4, 3, '#12101c');
             drawPixelRect(406, 219, 18, 3, '#e43b44');
 
-            // 6. PERRITO COMPAÑERO MÁS ALTO EN SU CAMITA EN EL SUELO A LA IZQUIERDA
             const petX = 50;
             const petBob = petCelebrateTimer > 0
                 ? Math.abs(Math.sin(animFrame * 0.35)) * -7
                 : (timerState.isRunning ? Math.sin(animFrame * 0.06) * 0.8 : Math.sin(animFrame * 0.12) * 1.5);
             const petY = 246 + petBob;
 
-            // Sombra y cama azul en el suelo de madera
             drawPixelRect(petX - 14, 286, 62, 4, '#241814');
             drawPixelRect(petX - 12, 279, 58, 9, '#1d4ed8');
             drawPixelRect(petX - 8, 277, 50, 4, '#60a5fa');
 
-            // Cuerpo más alto y patitas
             drawPixelRect(petX + 3, petY + 16, 25, 16, '#d98a3c');
             drawPixelRect(petX + 7, petY + 18, 15, 12, '#f6d5a8');
             drawPixelRect(petX + 4, petY + 30, 6, 5, '#f6d5a8');
             drawPixelRect(petX + 21, petY + 30, 6, 5, '#f6d5a8');
 
-            // Cabeza más alta
             drawPixelRect(petX + 3, petY + 1, 25, 17, '#d98a3c');
             drawPixelRect(petX + 10, petY + 9, 13, 9, '#f6d5a8');
 
-            // Orejas caídas más largas
             drawPixelRect(petX + 1, petY + 3, 4, 13, '#7c3f14');
             drawPixelRect(petX + 26, petY + 3, 4, 13, '#7c3f14');
 
-            // Collar rojo y chapita
             drawPixelRect(petX + 5, petY + 16, 21, 3, '#e43b44');
             drawPixelRect(petX + 14, petY + 18, 3, 3, '#feae34');
 
-            // Trufa
             drawPixelRect(petX + 14, petY + 11, 4, 3, '#1e1b18');
 
             if (timerState.isRunning && petCelebrateTimer === 0) {
@@ -2520,7 +2558,6 @@
             drawPixelRect(petX + 28, petY + 17 + tailWagDog, 6, 4, '#9a5420');
             drawPixelRect(petX + 32, petY + 15 + tailWagDog, 3, 3, '#f6d5a8');
 
-            // 7. PARTÍCULAS FLOTANTES
             particles = particles.filter(p => p.life > 0);
             particles.forEach(p => {
                 p.x += p.vx;
@@ -2541,7 +2578,174 @@
         }
 
         /* ============================================================================
-         * 8. INICIALIZACIÓN AL CARGAR LA PÁGINA
+         * 8. PLANIFICADOR POR HORAS Y SONIDOS AMBIENTALES (FOCUS DESK)
+         * ============================================================================
+         */
+        const FD_TODO_KEY = 'focusdesk_todos_v1';
+        let fdTodos = [];
+        try { fdTodos = JSON.parse(localStorage.getItem(FD_TODO_KEY) || '[]'); } catch { fdTodos = []; }
+
+        function fdGetCycleMins() {
+            const w = (typeof timerState !== 'undefined' && timerState.workSeconds) ? Math.round(timerState.workSeconds / 60) : 25;
+            const b = (typeof timerState !== 'undefined' && timerState.breakSeconds !== undefined) ? Math.round(timerState.breakSeconds / 60) : 5;
+            return { w, b };
+        }
+
+        function fdDiffMin(s, e) {
+            if (!s || !e) return 0;
+            const [h1, m1] = s.split(':').map(Number);
+            const [h2, m2] = e.split(':').map(Number);
+            let d = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (d <= 0) d += 1440;
+            return d;
+        }
+
+        function fdCalcBlocks(mins) {
+            const { w, b } = fdGetCycleMins();
+            return Math.max(1, Math.floor((mins + b) / Math.max(1, w + b)));
+        }
+
+        function fdUpdatePreview() {
+            const s = document.getElementById('fdTodoStart').value;
+            const e = document.getElementById('fdTodoEnd').value;
+            const { w, b } = fdGetCycleMins();
+            const mins = fdDiffMin(s, e);
+            const blq = fdCalcBlocks(mins);
+            const hint = document.getElementById('fdTodoHint');
+            if (hint) {
+                hint.textContent = `Tramo de ${mins} min → ~${blq} ${blq === 1 ? 'bloque' : 'bloques'} de ${w}/${b}`;
+            }
+        }
+
+        function fdSaveTodos() {
+            localStorage.setItem(FD_TODO_KEY, JSON.stringify(fdTodos));
+        }
+
+        function fdAddTodo(ev) {
+            ev.preventDefault();
+            const start = document.getElementById('fdTodoStart').value;
+            const end = document.getElementById('fdTodoEnd').value;
+            const text = document.getElementById('fdTodoText').value.trim();
+            if (!text) return;
+            fdTodos.push({ id: Date.now(), start, end, text, done: false });
+            fdTodos.sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99'));
+            document.getElementById('fdTodoText').value = '';
+            fdSaveTodos();
+            fdRenderTodos();
+        }
+
+        function fdToggleTodo(id) {
+            const t = fdTodos.find(x => x.id === id);
+            if (t) t.done = !t.done;
+            fdSaveTodos();
+            fdRenderTodos();
+        }
+
+        function fdDelTodo(id) {
+            fdTodos = fdTodos.filter(x => x.id !== id);
+            fdSaveTodos();
+            fdRenderTodos();
+        }
+
+        function fdRenderTodos() {
+            const list = document.getElementById('fdTodoList');
+            const countEl = document.getElementById('fdPlanCount');
+            if (countEl) {
+                countEl.textContent = `${fdTodos.length} tarea${fdTodos.length === 1 ? '' : 's'}`;
+            }
+            if (!list) return;
+            if (!fdTodos.length) {
+                list.innerHTML = '<div class="text-xs text-slate-400 italic text-center py-4">Añade una tarea con su franja horaria.</div>';
+                return;
+            }
+            const { w, b } = fdGetCycleMins();
+            list.innerHTML = fdTodos.map(t => {
+                const blq = fdCalcBlocks(fdDiffMin(t.start, t.end));
+                return `
+                    <div class="pixel-box-inner fd-todo-item ${t.done ? 'done' : ''}">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="fdToggleTodo(${t.id})" />
+                        <div class="fd-todo-main">
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                                <span class="fd-badge">${t.start} – ${t.end}</span>
+                                <span class="fd-badge fd-badge-green">🍅 ${blq} blq (${w}/${b})</span>
+                            </div>
+                            <div class="fd-todo-text">${t.text.replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}</div>
+                        </div>
+                        <button type="button" class="pixel-btn bg-[#3a4466] text-white text-[10px] px-2 py-1 rounded" onclick="fdDelTodo(${t.id})">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let fdAmbCtx = null;
+        const fdAmbNodes = { rain: null, fire: null, brown: null, wind: null };
+        const fdAmbVols = { rain: 0, fire: 0, brown: 0, wind: 0 };
+
+        function fdGetAmbCtx() {
+            if (!fdAmbCtx) fdAmbCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (fdAmbCtx.state === 'suspended') fdAmbCtx.resume();
+            return fdAmbCtx;
+        }
+
+        function fdMakeBuffer(type) {
+            const c = fdGetAmbCtx();
+            const buf = c.createBuffer(1, c.sampleRate * 4, c.sampleRate);
+            const data = buf.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < data.length; i++) {
+                const w = Math.random() * 2 - 1;
+                if (type === 'brown') {
+                    data[i] = (last + 0.02 * w) / 1.02; last = data[i]; data[i] *= 3.2;
+                } else if (type === 'fire') {
+                    const r = (last + 0.04 * w) / 1.04; last = r;
+                    let crack = 0;
+                    if (Math.random() < 0.0018) crack = (Math.random() * 2 - 1) * 1.9;
+                    else if (Math.random() < 0.008) crack = (Math.random() * 2 - 1) * 0.55;
+                    data[i] = r * 1.4 + crack;
+                } else {
+                    data[i] = w * 0.45;
+                }
+            }
+            return buf;
+        }
+
+        function fdSetAmb(key, val) {
+            const v = Number(val) / 100;
+            fdAmbVols[key] = v;
+            const cap = key.charAt(0).toUpperCase() + key.slice(1);
+            document.getElementById('fdAmb' + cap + 'Val').textContent = val + '%';
+            if (v > 0 && !fdAmbNodes[key]) {
+                const c = fdGetAmbCtx();
+                const src = c.createBufferSource();
+                src.buffer = fdMakeBuffer(key === 'fire' ? 'fire' : (key === 'brown' || key === 'wind' ? 'brown' : 'white'));
+                src.loop = true;
+                const f = c.createBiquadFilter();
+                if (key === 'rain') { f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 0.55; }
+                if (key === 'fire') { f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 0.45; }
+                if (key === 'brown') { f.type = 'lowpass'; f.frequency.value = 190; }
+                if (key === 'wind') { f.type = 'bandpass'; f.frequency.value = 340; f.Q.value = 1.6; }
+                const g = c.createGain();
+                g.gain.value = 0;
+                src.connect(f); f.connect(g); g.connect(c.destination);
+                src.start();
+                fdAmbNodes[key] = { src, f, g };
+            }
+            if (fdAmbNodes[key]) {
+                const mult = key === 'fire' ? 0.42 : 0.25;
+                fdAmbNodes[key].g.gain.setTargetAtTime(v * mult, fdGetAmbCtx().currentTime, 0.15);
+            }
+        }
+
+        function fdMuteAmbient() {
+            ['rain', 'fire', 'brown', 'wind'].forEach(k => {
+                const cap = k.charAt(0).toUpperCase() + k.slice(1);
+                document.getElementById('fdAmb' + cap).value = 0;
+                fdSetAmb(k, 0);
+            });
+        }
+
+        /* ============================================================================
+         * 9. INICIALIZACIÓN AL CARGAR LA PÁGINA
          * ============================================================================
          */
         window.addEventListener('DOMContentLoaded', () => {
@@ -2550,6 +2754,8 @@
             document.getElementById('divoomModeTag').textContent = `Modo: ${currentMode.name}`;
             selectPreset('pomodoro');
             renderProgressAndRewards();
+            fdUpdatePreview();
+            fdRenderTodos();
             drawRoomScene();
 
             document.addEventListener('visibilitychange', () => {
@@ -2558,166 +2764,6 @@
                 }
             });
         });
-        // --- PLANIFICADOR POR HORAS (Focus Desk) ---
-    const FD_TODO_KEY = 'focusdesk_todos_v1';
-    let fdTodos = [];
-    try { fdTodos = JSON.parse(localStorage.getItem(FD_TODO_KEY) || '[]'); } catch { fdTodos = []; }
-
-    function fdGetCycleMins() {
-      const w = (typeof workMinutes !== 'undefined' ? workMinutes : (typeof workMins !== 'undefined' ? workMins : 25));
-      const b = (typeof breakMinutes !== 'undefined' ? breakMinutes : (typeof breakMins !== 'undefined' ? breakMins : 5));
-      return { w, b };
-    }
-
-    function fdDiffMin(s, e) {
-      if (!s || !e) return 0;
-      const [h1, m1] = s.split(':').map(Number);
-      const [h2, m2] = e.split(':').map(Number);
-      let d = (h2 * 60 + m2) - (h1 * 60 + m1);
-      if (d <= 0) d += 1440;
-      return d;
-    }
-
-    function fdCalcBlocks(mins) {
-      const { w, b } = fdGetCycleMins();
-      return Math.max(1, Math.floor((mins + b) / Math.max(1, w + b)));
-    }
-
-    function fdUpdatePreview() {
-      const s = document.getElementById('fdTodoStart').value;
-      const e = document.getElementById('fdTodoEnd').value;
-      const { w, b } = fdGetCycleMins();
-      const mins = fdDiffMin(s, e);
-      const blq = fdCalcBlocks(mins);
-      document.getElementById('fdTodoHint').textContent = `Tramo de ${mins} min → ~${blq} ${blq === 1 ? 'bloque' : 'bloques'} de ${w}/${b}`;
-    }
-
-    function fdSaveTodos() {
-      localStorage.setItem(FD_TODO_KEY, JSON.stringify(fdTodos));
-    }
-
-    function fdAddTodo(ev) {
-      ev.preventDefault();
-      const start = document.getElementById('fdTodoStart').value;
-      const end = document.getElementById('fdTodoEnd').value;
-      const text = document.getElementById('fdTodoText').value.trim();
-      if (!text) return;
-      fdTodos.push({ id: Date.now(), start, end, text, done: false });
-      fdTodos.sort((a, b) => (a.start || '99:99').localeCompare(b.start || '99:99'));
-      document.getElementById('fdTodoText').value = '';
-      fdSaveTodos();
-      fdRenderTodos();
-    }
-
-    function fdToggleTodo(id) {
-      const t = fdTodos.find(x => x.id === id);
-      if (t) t.done = !t.done;
-      fdSaveTodos();
-      fdRenderTodos();
-    }
-
-    function fdDelTodo(id) {
-      fdTodos = fdTodos.filter(x => x.id !== id);
-      fdSaveTodos();
-      fdRenderTodos();
-    }
-
-    function fdRenderTodos() {
-      const list = document.getElementById('fdTodoList');
-      if (!list) return;
-      if (!fdTodos.length) {
-        list.innerHTML = '<div style="font-size:12px;color:#7c6a5c;">Añade una tarea con su franja horaria.</div>';
-        return;
-      }
-      const { w, b } = fdGetCycleMins();
-      list.innerHTML = fdTodos.map(t => {
-        const blq = fdCalcBlocks(fdDiffMin(t.start, t.end));
-        return `
-          <div class="fd-todo-item ${t.done ? 'done' : ''}">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="fdToggleTodo(${t.id})" />
-            <div class="fd-todo-main">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
-                <span class="fd-badge">${t.start} – ${t.end}</span>
-                <span class="fd-badge fd-badge-green">🍅 ${blq} blq (${w}/${b})</span>
-              </div>
-              <div class="fd-todo-text">${t.text.replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}</div>
-            </div>
-            <button type="button" class="fd-btn-soft" onclick="fdDelTodo(${t.id})">✕</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // --- SONIDOS AMBIENTALES (independientes de los MP3) ---
-    let fdAmbCtx = null;
-    const fdAmbNodes = { rain: null, fire: null, brown: null, wind: null };
-    const fdAmbVols = { rain: 0, fire: 0, brown: 0, wind: 0 };
-
-    function fdGetAmbCtx() {
-      if (!fdAmbCtx) fdAmbCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (fdAmbCtx.state === 'suspended') fdAmbCtx.resume();
-      return fdAmbCtx;
-    }
-
-    function fdMakeBuffer(type) {
-      const c = fdGetAmbCtx();
-      const buf = c.createBuffer(1, c.sampleRate * 4, c.sampleRate);
-      const data = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < data.length; i++) {
-        const w = Math.random() * 2 - 1;
-        if (type === 'brown') {
-          data[i] = (last + 0.02 * w) / 1.02; last = data[i]; data[i] *= 3.2;
-        } else if (type === 'fire') {
-          const r = (last + 0.04 * w) / 1.04; last = r;
-          let crack = 0;
-          if (Math.random() < 0.0018) crack = (Math.random() * 2 - 1) * 1.9;
-          else if (Math.random() < 0.008) crack = (Math.random() * 2 - 1) * 0.55;
-          data[i] = r * 1.4 + crack;
-        } else {
-          data[i] = w * 0.45;
-        }
-      }
-      return buf;
-    }
-
-    function fdSetAmb(key, val) {
-      const v = Number(val) / 100;
-      fdAmbVols[key] = v;
-      const cap = key.charAt(0).toUpperCase() + key.slice(1);
-      document.getElementById('fdAmb' + cap + 'Val').textContent = val + '%';
-      if (v > 0 && !fdAmbNodes[key]) {
-        const c = fdGetAmbCtx();
-        const src = c.createBufferSource();
-        src.buffer = fdMakeBuffer(key === 'fire' ? 'fire' : (key === 'brown' || key === 'wind' ? 'brown' : 'white'));
-        src.loop = true;
-        const f = c.createBiquadFilter();
-        if (key === 'rain') { f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 0.55; }
-        if (key === 'fire') { f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 0.45; }
-        if (key === 'brown') { f.type = 'lowpass'; f.frequency.value = 190; }
-        if (key === 'wind') { f.type = 'bandpass'; f.frequency.value = 340; f.Q.value = 1.6; }
-        const g = c.createGain();
-        g.gain.value = 0;
-        src.connect(f); f.connect(g); g.connect(c.destination);
-        src.start();
-        fdAmbNodes[key] = { src, f, g };
-      }
-      if (fdAmbNodes[key]) {
-        const mult = key === 'fire' ? 0.42 : 0.25;
-        fdAmbNodes[key].g.gain.setTargetAtTime(v * mult, fdGetAmbCtx().currentTime, 0.15);
-      }
-    }
-
-    function fdMuteAmbient() {
-      ['rain', 'fire', 'brown', 'wind'].forEach(k => {
-        const cap = k.charAt(0).toUpperCase() + k.slice(1);
-        document.getElementById('fdAmb' + cap).value = 0;
-        fdSetAmb(k, 0);
-      });
-    }
-
-    fdUpdatePreview();
-    fdRenderTodos();
     </script>
 </body>
 </html>
